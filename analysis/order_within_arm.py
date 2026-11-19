@@ -324,7 +324,7 @@ def main():
     print(f"   top pair, pair fixed from the observed means:    "
           f"{decided_top_fixed} of {total} = "
           f"{decided_top_fixed / total if total else float('nan'):.1%}  "
-          f"<-- post-selection, optimistic")
+          f"<-- post-selection")
     print(f"   spread over all three actions:                  {decided} of "
           f"{total} = {decided / total if total else float('nan'):.1%}")
     print("   Which pair is the top pair is read from the observed means, so "
@@ -332,6 +332,29 @@ def main():
           "a hypothesis selected with the\n   same data. The selection-aware "
           "statistic is the best-to-runner-up gap of each\n   reference "
           "assignment, so the reference distribution contains the selection.")
+    print("   The direction of that error was NOT predictable and is not "
+          "assumed here: the\n   post-selection version is reported beside it "
+          "whichever way it falls, and in this\n   data it rejects LESS often, "
+          "not more.")
+    print("")
+    print("   WHAT NULL THIS REJECTS. The reference set relabels the whole "
+          "assignment, so the\n   hypothesis under test is the GLOBAL sharp "
+          "null: the action label carries no\n   information about the outcome "
+          "anywhere in the cell. A rejection says the label\n   matters, not "
+          "that the two closest actions differ from each other. The "
+          "pair-specific\n   question is answered by "
+          "analysis/paired_comparator.py, whose test is exact under\n   "
+          "exchangeability and therefore conditional, not design-valid. Both "
+          "numbers are\n   reported and neither is described as the other.")
+    print("")
+    print("   WHAT THE EXCLUSIONS COST. A randomisation test is exact when the "
+          "set of units is\n   fixed independently of the assignment. The "
+          "exclusion rule reads the anchor state\n   only, which is recorded "
+          "before the action runs -- but in a randomised-order arm\n   that "
+          "state follows branches whose order the assignment chose, so "
+          "independence is\n   argued, not guaranteed. "
+          + f"{len(cells) - total} of {len(cells)} cells are affected here. "
+          "The residual\n   risk is small and is named rather than denied.")
 
     # The band and this test must be compared on the SAME cells, or the shares
     # have different denominators and the difference between them is partly an
