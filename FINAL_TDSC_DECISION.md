@@ -1,0 +1,184 @@
+# FINAL_TDSC_DECISION.md
+
+2026-11-19. Written against the files verified in place, not against a report of
+changes. Authoritative pair at the time of writing:
+
+| file | pages | checked for |
+|---|---|---|
+| `paper/main.pdf` | 13 | 38/68, 55.9 %, Skarin [15], Natella [16], Table IV five rows |
+| `paper/supplement.pdf` | 10 | §S13 |
+
+Stale copies that existed in `paper/submission-ready/` (12-page main, 9-page
+supplement, 9 November) have been replaced; `VERSION.txt` there now records both
+SHA-256 values, and `main-camera-ready.pdf` was renamed `…STALE-20261109.pdf`.
+Four superseded drafts under `Claude outputs/` were moved to
+`_superseded-20261119/`. Every number below was read from the current build or
+from the repository, not from a previous summary.
+
+---
+
+## 1. Established scientific contribution
+
+Three results survive subtraction of the nearest literature. The subtraction
+itself is in `NOVELTY_DECISION.md`; this section states only what is left and
+where its evidence is.
+
+**C-A. A comparison's admissibility is a checked precondition that can fail,
+decided from pre-action recorded state under a policy frozen before any outcome
+is read.** Evidence: prefix identity verified per replay cell, holding in every
+cell of `b5-matrix-v2` and the cost pilot and failing in 13 of 200 cells of
+`d45-matrix-v1` (§V-A); policy `branch-majority-v1` in `PREFIX_EXCLUSION.md`,
+frozen by the runner before the gate that consumes it; with the per-branch fresh
+topology ablated, every one of 72 cells reconstructs nine distinct prefix states
+and 648 of 648 branches are unlicensed (§VI-D). Weaker reading the data allow:
+this establishes that *this* protocol's comparability premise can be destroyed by
+removing *this* step; it does not establish that this particular state-restoration
+mechanism is universally necessary. The manuscript states the weaker reading.
+
+**C-B. Three verdicts about one comparison, separated and measured on one
+denominator.** Admissibility (C-A); statistical detectability, with the null
+named; instrument resolution at a dispersion measured from repeated identical
+executions. On the 68 cells where all three are computable: band 19/68 (27.9 %),
+design-valid randomisation test 38/68 (55.9 %), the same test with the pair fixed
+from observed means 32/68 (47.1 %), cells the band resolves that the test does
+not 0/68. The conditional permutation reading, 36/72, is printed beneath a rule
+because its denominator differs. Weaker reading: the band is, on these cells, the
+more conservative instrument. That is a property of this apparatus on these
+cells, not an ordering of methods, and no sentence in the manuscript claims
+otherwise.
+
+**C-C. The protocol's own steps are ablated and priced.** Quiescence barrier
+removed: no detectable change, 0 disagreements in the 19 cells resolved in both,
+band ratio 1.031 with interval [0.769, 1.317] — inconclusive, no equivalence
+margin declared. Fresh topology removed: see C-A. Five independently derived
+seeds: 9 of 12 points identical. Execution order randomised under a constraint
+fixed in advance: pooled ρ = +0.041, sign-flip p = 0.20, 0 winner changes among
+band-resolved cells, unresolved share moves 1.4 points against a bound of 8.
+This is good practice rather than a new idea, and is claimed as support for C-A
+and C-B, not on its own.
+
+**What is explicitly not claimed as new**, with citations in Related Work:
+uncertainty in dependability measurement and incomparability across
+fault-injection techniques (Skarin, EDCC 2010); faultload representativeness
+(Natella, CSUR 2016); deterministic replay of distributed executions (DEMi, NSDI
+2016); counterfactual estimation from traces (CausalSim, NSDI 2023); in-situ
+execution of recovery (PILOT, NSDI 2026); controlled perturbation of a live
+system (Basiri 2016; CHESS, SEAMS 2023); that repetitions change what a
+comparison supports (Pham, ASE 2024; RCAEval); permutation, randomisation,
+Holm, conformal risk control.
+
+**Not a theorem.** There is no new general bound on distinguishability and the
+paper states none. The advance is a protocol, a licence condition, a measured
+resolution and an audit of which comparisons each licenses.
+
+---
+
+## 2. Critical blockers
+
+Only proven items. Each names the artifact it was found in.
+
+**B1 — the cover letter actually on disk was the wrong paper. FIXED.**
+`paper/submission-ready/cover_letter.docx` and the identical copy in
+`submission-ready-keep/` (both sha256 `ff396ba54f4b…`) were the 9 November
+letter. Extracted from `word/document.xml`: title *"What Telemetry Must Expose
+to Verify Self-Healing Decisions: Three Identifiability Limits for Mobile Edge
+Services"*; four authors, including Oksentyuk and Oborska; archive
+`10.5281/zenodo.23321904`, version 0.3. The `cover_letter.md` beside it is
+current and correct (right title, two authors, `zenodo.23835333` v0.7). The
+`.docx` had never been regenerated after the `.md` was rewritten, and the `.docx`
+is the file that gets uploaded. Regenerated from the `.md`; the new file
+contains the correct title, two authors and the correct DOI, and contains neither
+the old title nor the two additional names.
+**Residual decision, not mine:** if four authors are in fact intended, then the
+manuscript, the author-contributions statement, the AI-use declaration and the
+portal metadata must all change together. This file does not settle authorship;
+it only makes the letter agree with the manuscript as the manuscript now stands.
+
+**B2 — η_J was defined without stating what it does not control. FIXED.**
+§IV-C defined η_J = Q_0.95(|J_{r_i}(a) − J_{r_j}(a)|) and the decision rule, and
+said η_J is a property of one runtime stack, but said nothing about its
+inferential status. The review's objection is correct in form: the 95th
+percentile of within-action pairwise differences is not a 95 % error bound on a
+difference of *means*. The defensible statement, now in the text: |ΔJ| between
+two single executions of the same action is exactly the contrast a single-vs-single
+comparison would show under the sharp null of no action effect, so η_J fixes the
+rate at which a same-action pair is called different — pooled across cells and
+unadjusted for multiplicity — and controls nothing about a contrast of means over
+repeats, which concentrates faster, nor about operational relevance. The term
+"confidence" is not used of η_J anywhere in the manuscript.
+
+**B3 — the exclusion rule's independence from the assignment. FIXED earlier
+today.** In a randomised-order arm the anchor state the rule reads follows
+branches whose order the assignment chose, so independence of the analysed set
+from the assignment is argued rather than guaranteed; it bears on 4 of 72 cells.
+Now stated in §VI-D, printed by `analysis/order_within_arm.py`, and recorded in
+`EVIDENCE_AUDIT.md` C7, whose summary row had carried only the 72-cell
+conditional reading.
+
+**B4 — the central statistic has not been recomputed independently. OPEN, and
+not closable from this environment.** The campaign data are on the analysis host,
+not in the repository, so nothing here can verify 38/68 against the data; what
+has been verified is that the manuscript, the analyser's printed reading and
+`EVIDENCE_AUDIT.md` now agree with each other on all five rows and on both
+denominators. Closing condition: a run of
+`python3 -I analysis/order_within_arm.py --matrix bdg2-order-s42` on the archived
+stack reproducing 19/68, 38/68, 32/68, 0/68 and 63/68, with the constrained
+reference set and the exclusion count printed, by a run that is not reading
+expected values from the manuscript.
+
+**B5 — reproducibility register not run against the published package. OPEN.**
+`--schema-only` passes: 23 rows, 19 level A, 3 level B, 1 level C, schema
+consistent, and the three central level-B rows (`rcaeval_hit1_flip`,
+`rcaeval_replication`, `accounting_audit`) are exactly the ones the data-availability
+statement names explicitly. The full `--package` run needs the built Zenodo
+directory, and the DOI in the text must resolve to that archive.
+
+**Not blockers, contrary to the external review.** (i) `32/68 = 47.1 %` in
+Table IV is a deliberate sub-row — the same test with the pair fixed from the
+observed means, printed to show the cost of post-selection — not residue of an
+older analysis. (ii) There is no figure 26.4 % in the manuscript; the band's
+share is 27.9 %. (iii) The 12-page main and 9-page supplement the review audited
+were the `submission-ready/` copies, now replaced.
+
+---
+
+## 3. Minimal corrections made in this pass
+
+| change | place | verification |
+|---|---|---|
+| η_J's inferential status stated: declared resolution rule, single-vs-single contrast under the sharp null, not a bound on a contrast of means, not operational relevance | §IV-C | present in the PDF; the word "confidence" still absent for η_J |
+| the three questions named before the contribution list, so a reader has the framing on page 1 | §I | present in the PDF ahead of the enumerate |
+| exclusion independence in the randomised arm, 4 of 72 cells | §VI-D | present in the PDF |
+| audit-trail and duplicated prose compressed to pay for the three additions | §I, §IV–§VII | 13 pages; abstract 198 words in source and 198 rendered; no undefined reference or citation |
+
+**Deliberately not done: collapsing the five contributions into three.** The
+external review is right that admissibility should be read first, and that is now
+delivered by the framing sentence and by the abstract, which already carries the
+licence ("removing the fresh topology leaves no comparison licensed at all"), the
+test-against-band comparison on common cells, and "the band accepts nothing the
+test rejects". Renumbering the list additionally moves a cross-reference ("the
+method used to demonstrate the third contribution is CSC") and the mapping from
+each bullet to its evidence section, for a presentational gain the framing
+sentence already obtains. It is available on request and is an author's decision,
+not a correctness one.
+
+---
+
+## 4. GO / NO-GO
+
+**GO for IEEE TDSC, conditional on B4 and B5 only.** No open item concerns the
+correctness of a reported number, the honesty of a claim, or the agreement of the
+manuscript with the analysers. B1 and B2 were real and are closed. B3 is closed.
+
+**The live risk is not technical.** It is the editorial judgement the external
+review phrases accurately: whether the methodological advance beyond established
+dependability benchmarking and statistical inference is demonstrated. That
+judgement is answered, if it is answered at all, by one paragraph — C-A plus C-B
+above — and `NOVELTY_DECISION.md` §2 is written to be that paragraph. No
+probability of desk reject is assigned here, because none can be computed.
+
+**Stop condition, declared now so that it binds later.** Once B4 returns the five
+figures and B5 passes, the files are frozen and the paper is submitted. A further
+stylistic observation is not grounds to reopen an item already closed in §2, and
+no new experiment is to be started without a hypothesis that an existing dataset
+cannot answer.
