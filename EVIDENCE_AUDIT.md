@@ -17,7 +17,7 @@ Q 648, R 648, part D 3240 over five derived seeds.
 | C4 not confined to our testbed | **supported** | unchanged; RCAEval single-run 8 of 375 against 43 of 75 paired |
 | C5 what the protocol's steps are worth | **supported, with two opposite answers** | Q: 0 disagreements in 72 cells. R: prefix identity destroyed in 72 of 72 cells |
 | C6 survives independent seeds | **supported** | all three frozen rules hold; 9 of 12 points identical across five seeds |
-| C7 band and a controlled test disagree | **supported** | top pair: band 20/72, test 35/72, band-only 0 |
+| C7 band and a controlled test disagree | **supported** | conditional permutation, 72 cells: band 20, top pair 35, band-only 0. Design-valid randomisation inference, 68 cells where both are computable (2026-11-19): band 19, test 38, band-only 0 |
 
 ## C5 --- and this is the result the mode study was for
 
@@ -130,3 +130,42 @@ rests on an assumption a reviewer can decline.
    infer the opposite.
 4. **One pass over the manuscript**, after 1--3, not before. The current PDFs
    still carry the pre-campaign text: 12 pages, abstract 191 words, archive 0.7.
+
+## C7 addendum, 2026-11-19 --- the design-valid reading, and the denominator it needs
+
+The rows above come from the conditional permutation test, which is exact under
+exchangeability. The randomised-order arm makes the assignment mechanism known, so
+the same disagreement can be read without that assumption. Both readings are kept;
+neither is described as the other.
+
+On the randomised-order arm, 68 of 72 cells (four excluded by
+`branch-majority-v1`, which is why this table's denominator is not 72):
+
+| reading | cells | share |
+|---|---|---|
+| instrument-resolvable at the measured band | 19/68 | 27.9 % |
+| randomisation test, global sharp null, selection-aware statistic | 38/68 | 55.9 % |
+| the same test with the pair fixed from the observed means | 32/68 | 47.1 % |
+| band resolves, test does not | 0/68 | 0.0 % |
+| randomisation test, spread over three actions | 63/68 | 92.6 % |
+
+Three things this table does and does not say.
+
+1. The statistic is the best-to-runner-up gap **of each reference assignment**, so
+   the selection of the compared pair sits inside the reference distribution. The
+   earlier version held the observed pair fixed and was post-selection. The fixed
+   version rejects **less** often, 47.1 % against 55.9 %. The label "optimistic"
+   that had been attached to it before the recount was wrong in direction and has
+   been removed from the analyser and the manuscript.
+2. The hypothesis is the **global sharp null** --- the action label carries no
+   information about the outcome anywhere in the cell. A rejection says the label
+   matters; it does not say the two closest actions differ. That question is the
+   conditional test's, and its number is the 72-cell row above.
+3. The exclusion rule reads only anchor state recorded before the action runs, but
+   in a randomised-order arm that state follows branches whose order the assignment
+   chose, so the analysed set's independence of the assignment is argued rather than
+   guaranteed. It bears on 4 of 72 cells. Named, not denied.
+
+Manuscript correspondence: Table IV of `paper/main.tex` carries exactly these five
+rows; the 36/72 conditional row is printed beneath a rule to mark the change of
+denominator.
