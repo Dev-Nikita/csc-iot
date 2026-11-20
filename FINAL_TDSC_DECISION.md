@@ -166,9 +166,13 @@ not a correctness one.
 
 ## 4. GO / NO-GO
 
-**GO for IEEE TDSC, conditional on B4 and B5 only.** No open item concerns the
-correctness of a reported number, the honesty of a claim, or the agreement of the
-manuscript with the analysers. B1 and B2 were real and are closed. B3 is closed.
+**GO for IEEE TDSC, conditional on B4 and B5.** No open item concerns the
+correctness of a reported number or the agreement of the manuscript with the
+analysers. B1 and B2 were real and are closed. The claim is not that nothing
+further could be said about the manuscript --- an earlier version of this
+paragraph read that way and was too absolute. Three qualifications were
+tightened after it was written, and are recorded in §3 as B6; wording can always
+be tightened again, and that is not a reason to reopen §2. B3 is closed.
 
 **The live risk is not technical.** It is the editorial judgement the external
 review phrases accurately: whether the methodological advance beyond established
@@ -182,3 +186,46 @@ figures and B5 passes, the files are frozen and the paper is submitted. A furthe
 stylistic observation is not grounds to reopen an item already closed in §2, and
 no new experiment is to be started without a hypothesis that an existing dataset
 cannot answer.
+
+---
+
+## 5. Second pass, 2026-11-20 — B6: three qualifications tightened
+
+None of these changed a number. Each narrowed a statement to what the design
+actually supports, after an external reading objected that the wording ran ahead
+of the evidence. All three objections were correct.
+
+**B6-a. "design-valid" was unconditional and the exclusions are not.** If the
+analysed set depends on the realised assignment, unconditional validity does not
+follow from knowing the mechanism alone — and §VI-D itself discloses that the
+exclusion rule reads state that follows assignment-ordered branches. The term is
+removed from the manuscript and the supplement. §VI-D now says that inference
+against the mechanism's own reference set "replaces the exchangeability
+assumption with the assignment and exclusion conditions stated here", the
+subsection heading reads "A randomisation test rejects where this evaluation
+cannot resolve", and the later sentence reads "a test resting on the assignment
+mechanism rather than on exchangeability". The supplement's "close to the
+design-valid 32 of 68" now reads "obtained under the assignment mechanism".
+`grep -c design-valid` over both sources returns 0.
+
+**B6-b. η_J's rate is empirical and its pairs are dependent.** §IV-C now states
+that η_J fixes the same-action false-call rate "empirically and on the pooled
+calibration sample", that the pairwise differences entering it share repeats and
+are therefore dependent, and that it is "no 5 per cent guarantee for a single
+action, scenario, stack or future execution".
+
+**B6-c. the correspondence table is now produced, not described.**
+`analysis/order_within_arm.py --per-cell <path>` writes one row per cell: the
+common band, the observed gap between the two best action means, the band's
+verdict, the selected pair, and the p-value and verdict of each of the three
+statistics. The printed shares are counts of those rows, which a reader checking
+them no longer has to take on trust. The two criteria answer different
+hypotheses and the file's header comment says which is which. Running it is part
+of B4, and the CSV belongs in the archive.
+
+**Cover letter.** The letter now carries one paragraph on the 7128-branch
+campaign and the 55.9-against-27.9 reading on common cells, stating that the two
+numbers answer different questions rather than that one method outperforms the
+other, and "161 independent design points" is corrected to "161 distinct design
+points", which is what the manuscript itself argues. It was shortened elsewhere
+so that it did not grow.

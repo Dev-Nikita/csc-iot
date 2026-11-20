@@ -128,6 +128,11 @@ def main():
     ap.add_argument("jobs_csv")
     ap.add_argument("--schedule", help="the matrix's order_schedule.json")
     ap.add_argument("--draws", type=int, default=2000)
+    ap.add_argument("--per-cell", dest="per_cell",
+                    help="write a per-cell correspondence table (CSV): what "
+                         "each criterion decided on every cell, and which "
+                         "hypothesis it was deciding. The shares printed "
+                         "below are counts of these rows and nothing else.")
     args = ap.parse_args()
 
     rows = load(args.jobs_csv)
@@ -261,6 +266,7 @@ def main():
 
     decided = decided_top = decided_top_fixed = total = 0
     cells_tested = set()
+    per_cell = {}
     for key, rs in sorted(cells.items()):
         c = by_cell.get(key)
         if c is None:
@@ -290,8 +296,9 @@ def main():
         # each reference assignment too, so the statistic is "the gap between
         # the best and the runner-up under THIS assignment" -- a
         # selection-aware statistic whose reference distribution includes the
-        # selection. `top_fixed` is kept beside it to show how much the
-        # post-selection version flatters.
+        # selection. `top_fixed` is kept beside it because a post-selection
+        # p-value is not interpretable on its own; in this data it rejects LESS
+        # often, so the direction of the error was not predictable.
         obs_spread = ov[-1][1] - ov[0][1]
         obs_top = ov[1][1] - ov[0][1]
         top_names = {ov[0][0], ov[1][0]}
@@ -318,6 +325,14 @@ def main():
         decided_top += int(hits_top_sel / (draws + 1) <= 0.05)
         decided_top_fixed += int(hits_top_fixed / (draws + 1) <= 0.05)
         cells_tested.add(key)
+        per_cell[key] = {
+            "p_top_selection_aware": hits_top_sel / (draws + 1),
+            "p_top_pair_fixed": hits_top_fixed / (draws + 1),
+            "p_spread_three_actions": hits_spread / (draws + 1),
+            "observed_top_gap": obs_top,
+            "top_pair": "+".join(sorted(top_names)),
+            "draws": draws,
+        }
     print(f"   top pair, SELECTION-AWARE (the reportable one):  {decided_top}"
           f" of {total} = "
           f"{decided_top / total if total else float('nan'):.1%}")
@@ -379,8 +394,12 @@ def main():
         for r in cells[key]:
             ms.setdefault(r["action"], []).append(r["J"])
         o = sorted((mean(v) for v in ms.values()))
-        if len(o) > 1 and (o[1] - o[0]) > band_c:
-            res_c += 1
+        resolved = len(o) > 1 and (o[1] - o[0]) > band_c
+        res_c += int(resolved)
+        if key in per_cell:
+            per_cell[key]["band_common"] = band_c
+            per_cell[key]["mean_top_gap"] = (o[1] - o[0]) if len(o) > 1 else ""
+            per_cell[key]["band_resolves"] = int(resolved)
     print(f"\n   ON THE SAME {len(common)} CELLS, so the denominators match:")
     print(f"     resolved at the band                {res_c} of {len(common)}"
           f" = {res_c / len(common) if common else float('nan'):.1%}")
@@ -393,6 +412,41 @@ def main():
           "from the other\n   two, which is a different question from the one "
           "the band answers. Use the top\n   pair; the spread is printed so "
           "the gap between them is visible.")
+
+    # The correspondence table. Written rather than described, because the two
+    # shares above are counts over these rows and a reader checking them should
+    # not have to take the counts on trust. Each row also names the hypothesis
+    # its verdict concerns: the band's is "the gap between the two best action
+    # means exceeds this instrument's measured replay dispersion", the test's is
+    # "the action label carries no information about the outcome anywhere in
+    # this cell". They are not two tests of one statement.
+    if args.per_cell:
+        import csv as _csv
+        cols = ["scenario", "anchor", "band_common", "mean_top_gap",
+                "band_resolves", "top_pair", "observed_top_gap",
+                "p_top_selection_aware", "p_top_pair_fixed",
+                "p_spread_three_actions", "draws",
+                "test_rejects_top_selection_aware",
+                "test_rejects_top_pair_fixed", "test_rejects_spread"]
+        with open(args.per_cell, "w", newline="") as fh:
+            w = _csv.DictWriter(fh, fieldnames=cols)
+            w.writeheader()
+            for key in sorted(per_cell):
+                row = dict(per_cell[key])
+                parts = list(key) if isinstance(key, tuple) else [key]
+                row["scenario"] = parts[0] if parts else ""
+                row["anchor"] = parts[1] if len(parts) > 1 else ""
+                row["test_rejects_top_selection_aware"] = int(
+                    row["p_top_selection_aware"] <= 0.05)
+                row["test_rejects_top_pair_fixed"] = int(
+                    row["p_top_pair_fixed"] <= 0.05)
+                row["test_rejects_spread"] = int(
+                    row["p_spread_three_actions"] <= 0.05)
+                w.writerow({c: row.get(c, "") for c in cols})
+        print(f"\n   per-cell correspondence table written to {args.per_cell}"
+              f" ({len(per_cell)} rows). The shares above are counts of its "
+              f"rows.")
+
     print("   This is design-valid: the reference set is the mechanism that "
           "assigned the\n   actions, not an exchangeability assumption. It is "
           "the one test in this paper\n   that does not carry the "
