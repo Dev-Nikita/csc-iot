@@ -126,7 +126,8 @@ stack reproducing 19/68, 38/68, 32/68, 0/68 and 63/68, with the constrained
 reference set and the exclusion count printed, by a run that is not reading
 expected values from the manuscript.
 
-**B5 — reproducibility register not run against the published package. OPEN.**
+**B5 — reproducibility register not run against the published package. CLOSED
+2026-11-29; see §7 for what it found.**
 `--schema-only` passes: 23 rows, 19 level A, 3 level B, 1 level C, schema
 consistent, and the three central level-B rows (`rcaeval_hit1_flip`,
 `rcaeval_replication`, `accounting_audit`) are exactly the ones the data-availability
@@ -275,3 +276,53 @@ builder rather than by copying files.
 B4 and B5 remain open and are now written out command by command in
 `RELEASE_GATES_B4_B5.md`. They cannot be run from here: this session reaches the
 Mac, and the analysis host is reachable only from it.
+
+---
+
+## 7. B4 and B5 closed, 2026-11-29 --- and what B5 found
+
+**B4 passes.** `analysis/order_within_arm.py` on `bdg2-forder-s42` under stack
+`4df75e0d98c288c5`, recomputed on the host: band 19, selection-aware 38,
+pair-fixed 32, three-action spread 63, band-only 0, over 68 rows of
+`per_cell_68.csv`. Counted from the CSV rather than read off the printout: 68,
+19, 38, 32, 63, 0. The analysis is deterministic -- the 2000 assignments per
+cell were drawn when the schedule was made and are stored -- so this either
+matches exactly or reveals a bug.
+
+The recount also printed a closing claim the manuscript no longer makes
+(`This is design-valid ... the one test that does not carry L-ORDER-001`) two
+lines under the paragraph that qualifies it, and `EVIDENCE_AUDIT.md` still
+carried the pre-correction table in its 17 November section, with 32 of 68
+labelled design-valid and the band given as 19 of 72 = 26.4 per cent. That is
+where the stray 26.4 per cent in circulation came from. Both repaired.
+
+**B5 passes**, and only after repair. `--schema-only` had been passing all
+along; it never executes a command, and the first run that did exposed this:
+
+| what was wrong | why it mattered |
+|---|---|
+| level-A rows were resolved against `data/raw` on the analysis host | level A asserts recomputability from the archive; checking it on the host tests a weaker claim and would pass while a reader holding only the package was stuck. One `--raw` could not have worked anyway: the three reported matrices sit under three stack ids |
+| seven recompute commands could not run at all | a flag that exists nowhere (`check_anchor.py --observability-audit`), missing positionals, a directory passed where a ledger CSV is read, a fixed output path under `paper/` |
+| four level-A rows read per-branch `anchor.json`, `scenario.json`, `outcome.json` | the package carried none of them, so those rows passed on the host and failed from the archive. The archive now carries them, and `startup.json` besides, so the refusal that catches an ablation's name on a full-protocol run can still fire for a reader |
+| `cost_sensitivity` named the two matrices where the cost term was never instrumented | it crashed with `KeyError: bandwidth` on the raw tree as well, so that command had never run. The price sweep is `d6-pilot-v2`'s result |
+| `decision_methods` ran `evaluate.py` once per source run | correctly refused on `d45-matrix-v1`: 14 in-distribution points against the 58 equation (9) requires. The paper's fourth block is the transfer block, one invocation with `--transfer-root` |
+| `bdg2-reset-s42` has no `jobs.csv` and must not | its result is categorical and read from `prefix_exclusions.json`, which the package did not carry; from the archive the arm whose finding is "nothing here is licensed" read as an arm whose scoring had been skipped |
+| the branch index globbed `[as]*-*` | the campaign's branches are named `c01-a02-NO_OP-r01`, so every campaign matrix would have shipped an empty index while the branch total appeared to count twelve |
+| `structural.csv` for `d6-pilot-v2` existed nowhere | an input to `value_of_protocol` that no documented step produced; the packaging wrapper now writes it |
+| three scripts failed sibling imports under `-I` | `evaluate.py` had the `sys.path` insert below the import it exists to enable; `regime_holdout.py` and `structural_signtest.py` had none |
+
+Final state: `PASS: every row claiming public reproducibility recomputed`,
+exit 0. Twenty level-A rows pass, `accounting_audit` passes at level B, the two
+RCAEval rows stay `unverified` until `--rcaeval-root` is given, and
+`predictor_retrain` is skipped by its own declaration as needing the analysis
+host. The package is 513 MB unpacked, 22 MB as the tarball, 15246 branch
+directories indexed.
+
+The manuscript's data-availability statement now says that every row claiming
+public reproducibility recomputed against the published package, which is a
+statement of fact as of this run and was not one before it.
+
+**What remains:** Zenodo, the DOI through `scripts/set_archive_doi.py`,
+`scripts/audit_repo.sh`, `scripts/make_submission_folder.sh`, ORCID, both
+authors on the AI-use declaration, the one flagged bibliography entry, and the
+merged proof.
