@@ -39,7 +39,7 @@ mechanism is universally necessary. The manuscript states the weaker reading.
 denominator.** Admissibility (C-A); statistical detectability, with the null
 named; instrument resolution at a dispersion measured from repeated identical
 executions. On the 68 cells where all three are computable: band 19/68 (27.9 %),
-design-valid randomisation test 38/68 (55.9 %), the same test with the pair fixed
+randomisation test against the assignment mechanism 38/68 (55.9 %), the same test with the pair fixed
 from observed means 32/68 (47.1 %), cells the band resolves that the test does
 not 0/68. The conditional permutation reading, 36/72, is printed beneath a rule
 because its denominator differs. Weaker reading: the band is, on these cells, the

@@ -359,7 +359,8 @@ def main():
           "that the two closest actions differ from each other. The "
           "pair-specific\n   question is answered by "
           "analysis/paired_comparator.py, whose test is exact under\n   "
-          "exchangeability and therefore conditional, not design-valid. Both "
+          "exchangeability and therefore conditional rather than "
+          "mechanism-based. Both "
           "numbers are\n   reported and neither is described as the other.")
     print("")
     print("   WHAT THE EXCLUSIONS COST. A randomisation test is exact when the "
@@ -447,10 +448,13 @@ def main():
               f" ({len(per_cell)} rows). The shares above are counts of its "
               f"rows.")
 
-    print("   This is design-valid: the reference set is the mechanism that "
-          "assigned the\n   actions, not an exchangeability assumption. It is "
-          "the one test in this paper\n   that does not carry the "
-          "L-ORDER-001 qualification.")
+    print("   WHAT THIS TEST RESTS ON. The reference set is the mechanism "
+          "that assigned the\n   actions, not an exchangeability assumption, so "
+          "this is the one test here that\n   does not carry L-ORDER-001. It is "
+          "not unconditionally design-valid either:\n   the analysed set is "
+          "fixed by a rule reading state that followed the assignment,\n   as "
+          "the paragraph above says. Mechanism-based, under the assignment and "
+          "exclusion\n   conditions named here.")
     return 0
 
 

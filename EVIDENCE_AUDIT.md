@@ -76,7 +76,13 @@ By design point the test fails exactly where the band fails hardest: at the two
 D5 points it decides 1 and 2 of 6 cells, and resolves 0. D5 is undecidable by
 either criterion, which is a property of the mechanism.
 
-## The randomised-order arm, 2026-11-17 --- and the result that is design-valid
+## The randomised-order arm, 2026-11-17 --- and the test the mechanism supports
+
+**Corrected 2026-11-29.** The figures below were written before the statistic
+was made selection-aware, and the table labelled the post-selection number
+`design-valid`. Both are repaired in place and the C7 addendum at the end of
+this file carries the full reading; the superseded values are named here rather
+than deleted.
 
 `bdg2-forder-s42`: 1296 branches, within-cell order a constrained random draw,
 execution position recorded per branch. Everything else copied from
@@ -90,25 +96,37 @@ Unresolved share 73.6 % against 72.2 %, a difference of **1.4 points** against
 the frozen bound of 8, with **0 disagreements** among cells resolved in both
 arms and a band ratio of 1.031, interval [0.769, 1.317].
 
-**And the central claim now has a design-valid test behind it.** In this arm
-the actions were assigned to positions by a known mechanism, so randomisation
-inference against that mechanism's own reference set needs no exchangeability
-assumption and carries no `L-ORDER-001` qualification. On the top pair --- the
-same pair the band judges --- it rejects the sharp null of no assignment effect
-in **32 of 68 cells, 47.1 %**, while the band resolves **19 of 72, 26.4 %**.
+**And the central claim has a test behind it that rests on the mechanism.** In
+this arm the actions were assigned to positions by a known mechanism, so
+randomisation inference against that mechanism's own reference set needs no
+exchangeability assumption and carries no `L-ORDER-001` qualification. It is not
+unconditionally design-valid: the analysed set is fixed by an exclusion rule
+reading state that followed the assignment, which bears on 4 of 72 cells.
+
+On the top pair --- the same pair the band judges --- it rejects the sharp null
+of no assignment effect in **38 of 68 cells, 55.9 %** with the selection-aware
+statistic, and in 32 of 68, 47.1 %, when the pair is held fixed at the one the
+observed means select, which is a post-selection reading. The band resolves
+**19 of 68, 27.9 %** on the cells the test can use, and 20 of 72 over all cells.
 
 | reading on the randomised arm | cells | share |
 |---|---|---|
-| resolved at the measured band | 19 / 72 | 26.4 % |
-| **randomisation test, top pair, design-valid** | **32 / 68** | **47.1 %** |
+| resolved at the measured band, common cells | 19 / 68 | 27.9 % |
+| **randomisation test, top pair, selection-aware** | **38 / 68** | **55.9 %** |
+| the same test, pair fixed from observed means (post-selection) | 32 / 68 | 47.1 % |
 | permutation test, top pair, conditional | 36 / 72 | 50.0 % |
 | randomisation test, spread over all three actions | 63 / 68 | 92.6 % |
 
+Superseded by this correction: "19 of 72, 26.4 %" as the band's share against
+the test, and 32 of 68 presented as the design-valid top-pair result.
+
 Two things follow and the paper should say both.
 
-The design-valid test and the conditional one agree closely, 47.1 % against
-50.0 %. That is a measurement of what the conditioning in the fixed-order
-matrices cost: very little.
+The conditional test and the post-selection reading of the mechanism-based one
+agree closely, 50.0 % against 47.1 %. That is a measurement of what the
+conditioning in the fixed-order matrices cost: very little. The like-for-like
+comparison is that pair, because the conditional test is pair-specific by
+construction.
 
 And roughly **twenty points of comparisons** --- the gap between 47.1 % and
 26.4 % --- are differences that a test valid by construction of the experiment
@@ -131,7 +149,7 @@ rests on an assumption a reviewer can decline.
 4. **One pass over the manuscript**, after 1--3, not before. The current PDFs
    still carry the pre-campaign text: 12 pages, abstract 191 words, archive 0.7.
 
-## C7 addendum, 2026-11-19 --- the design-valid reading, and the denominator it needs
+## C7 addendum, 2026-11-19 --- the mechanism-based reading, and the denominator it needs
 
 The rows above come from the conditional permutation test, which is exact under
 exchangeability. The randomised-order arm makes the assignment mechanism known, so

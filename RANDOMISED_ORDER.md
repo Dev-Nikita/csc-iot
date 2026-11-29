@@ -171,9 +171,11 @@ whole corpus, and the paper will say so in those words.
 
 It also does not rescue the permutation test. That test is conditional under
 `L-ORDER-001` in the existing matrices; in this arm the action label is
-randomised within the cell, so there the test *is* design-valid --- and if the
-two arms' test verdicts differ, that difference is itself the measurement of how
-much the conditioning cost.
+randomised within the cell, so there the test rests on the assignment mechanism
+rather than on exchangeability --- though not unconditionally, since the
+exclusion rule reads state that followed the assignment --- and if the two arms'
+test verdicts differ, that difference is itself the measurement of how much the
+conditioning cost.
 
 ## When it runs
 

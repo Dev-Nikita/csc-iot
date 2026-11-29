@@ -48,7 +48,7 @@ reject, and which null — the global sharp null under the known assignment
 mechanism, or the pair-specific one under exchangeability. (iii) Can the
 instrument resolve the difference, at a dispersion measured from repeated
 identical executions. On the 68 cells where all three are computable: band 19/68
-(27.9 %), design-valid randomisation test 38/68 (55.9 %), cells the band resolves
+(27.9 %), randomisation test against the assignment mechanism 38/68 (55.9 %), cells the band resolves
 that the test does not 0/68. The literature in row 1 of §1 reports (ii), and
 sometimes (iii) as run-to-run variance; it does not separate (i) from (iii), and the
 wedge between (ii) and (iii) is not quantified anywhere we found.
