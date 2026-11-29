@@ -28,6 +28,14 @@ import sys
 
 import numpy as np
 
+# Under `python3 -I` this script's own directory is not on sys.path and the
+# sibling import below fails. The audit reported it as
+# ModuleNotFoundError: leakage_tests on the `spanning_holdout` row.
+import os as _os
+_sys_path_dir = _os.path.dirname(_os.path.abspath(__file__))
+if _sys_path_dir not in sys.path:
+    sys.path.insert(0, _sys_path_dir)
+
 import leakage_tests as L
 
 

@@ -169,10 +169,24 @@ def main():
         elif "{rcaeval_root}" in cmd and not args.rcaeval_root:
             rec["outcome"] = "skipped: no --rcaeval-root given"
         else:
-            paths = {"package": args.package or "", "raw": args.raw or "",
+            # WHERE A ROW IS CHECKED, and why it is not one directory.
+            #
+            # Level A claims a result is recomputable from the PUBLIC ARCHIVE
+            # alone. Checking it against data/raw on the analysis host tests a
+            # different and weaker statement, and would pass while a reader
+            # with only the package was stuck. So for level A, {raw} and {root}
+            # resolve inside the package; the package is flat by matrix name,
+            # which is also why this works at all -- the reported matrices live
+            # under four different stack ids in data/raw, so no single --raw
+            # directory could ever have resolved every row's source run.
+            #
+            # Level B and C say a reader does NOT get what the step needs, so
+            # those are checked where the inputs actually are: the raw tree.
+            base = (args.package or "") if r["level"] == "A" else (args.raw or "")
+            paths = {"package": args.package or "", "raw": base,
                      "rcaeval_root": args.rcaeval_root}
             # {root} means every source run of this row, one at a time.
-            roots = [os.path.join(args.raw or "", s)
+            roots = [os.path.join(base, s)
                      for s in r["source_run"].split(";")] or [""]
             outcomes = []
             for root in (roots if "{root}" in cmd else [None]):

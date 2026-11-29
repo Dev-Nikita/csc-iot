@@ -81,7 +81,13 @@ Run & Started & Stack & Branches & Source\\\\
 \\end{tabular}
 \\end{table}
 """ % (body, head, total)
-    dest = "paper/generated_tables/table_runs.tex"
+    # The destination is an argument because the register runs this on the
+    # analysis host, where paper/ is not deployed and the fixed path raised
+    # FileNotFoundError on a level-A row.
+    dest = sys.argv[1] if len(sys.argv) > 1 else "paper/generated_tables/table_runs.tex"
+    _parent = os.path.dirname(dest)
+    if _parent:
+        os.makedirs(_parent, exist_ok=True)
     open(dest, "w").write(out)
     print("wrote %s: %d rows, %d reported branches, %d in total"
           % (dest, len(rows), head, total))

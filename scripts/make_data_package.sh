@@ -53,6 +53,13 @@ HASHCHK
       required=(structural.csv decisions.csv crc_calibration.csv crc_curve_independent.csv) ;;
     d45-matrix-v1)
       required=(structural.csv) ;;
+    bdg2-forder-s42)
+      # The randomised-order arm's reference set IS the evidence: without
+      # order_schedule.json a reader has no assignment mechanism to test
+      # against, and the level-A row `order_within_arm` -- which carries the
+      # figures in the abstract -- cannot be recomputed from the archive. It is
+      # large (about 64 MB) and travels anyway.
+      required=(order_schedule.json) ;;
     *) required=() ;;
   esac
   for f in "${required[@]}"; do
