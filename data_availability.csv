@@ -5,7 +5,7 @@ C1,eta_J_bands_factored,tab:bands-factored,b5-matrix-v2;d45-matrix-v1,jobs.csv,p
 C1,independent_units_8118,sec:results-b5 text,b5-matrix-v2;d45-matrix-v1;d6-pilot-v2,units_and_sensitivity_output.txt,python3 -I analysis/independent_units.py {package} b5-matrix-v2 d45-matrix-v1 d6-pilot-v2,A,no,yes,central,unverified,
 C2,value_of_protocol,tab:vop,b5-matrix-v2;d45-matrix-v1;d6-pilot-v2,value_of_protocol_output.txt,python3 -I analysis/value_of_protocol.py {package} b5-matrix-v2 d45-matrix-v1 d6-pilot-v2,A,no,yes,central,unverified,
 C2,vop_four_criteria,tab:vop,b5-matrix-v2;d45-matrix-v1;d6-pilot-v2,value_of_protocol_output.txt,python3 -I analysis/value_of_protocol.py {package} b5-matrix-v2 d45-matrix-v1 d6-pilot-v2,A,no,yes,central,unverified,
-C3,identifiability_187,sec:results-identifiability,b5-matrix-v2;d45-matrix-v1,structural.csv,python3 -I analysis/structural_signtest.py {root}/jobs.csv {root}/structural.csv,A,no,yes,central,unverified,
+C3,identifiability_187,sec:results-identifiability,b5-matrix-v2,structural.csv,python3 -I analysis/structural_signtest.py {root}/jobs.csv {root}/structural.csv,A,no,yes,central,unverified,L-SIGNTEST-001
 C3,cost_sensitivity,sec:results-cost,b5-matrix-v2;d45-matrix-v1,jobs.csv,python3 -I analysis/cost_sensitivity.py {root} {root}/jobs.csv,A,no,yes,supporting,unverified,L-COST-001
 C4,rcaeval_hit1_flip,tab:rcaeval,RE1-375-cases,rcaeval_summary.csv,python3 -I analysis/rcaeval_reanalysis.py {rcaeval_root},B,no,partial,central,unverified,L-RCAEVAL-001
 C4,rcaeval_replication,tab:replication-sensitivity,RE1-375-cases,rcaeval_summary.csv,python3 -I analysis/rcaeval_reanalysis.py {rcaeval_root},B,no,partial,central,unverified,L-RCAEVAL-001

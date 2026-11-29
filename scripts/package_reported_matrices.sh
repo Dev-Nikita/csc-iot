@@ -72,6 +72,21 @@ python3 analysis/export_crc_ledger.py "$primary" "$primary/jobs.csv" \
 python3 analysis/recompute_crc_independent.py "$primary/crc_calibration.csv" \
   --curve "$primary/crc_curve_independent.csv"
 
+# structural.csv is an INPUT to value_of_protocol, not only an output of
+# structural.py, and d6-pilot-v2 had never had one written: two level-A rows
+# failed on a file the raw tree did not hold either. Generate it for each
+# reported matrix that is missing it, with the same command whose output the
+# package already carries for the other two, rather than requiring a file no
+# documented step produces.
+for i in 0 1 2; do
+  r="${roots[$i]}"
+  if [ ! -f "$r/structural.csv" ]; then
+    echo "generating $(basename "$r")/structural.csv"
+    python3 -I analysis/structural.py "$r" "$r/jobs.csv" --out "$r/structural.csv" \
+      >/dev/null || { echo "REFUSED: structural.py failed on $r" >&2; exit 1; }
+  fi
+done
+
 bash scripts/make_data_package.sh "${roots[@]}"
 
 tar -czf dist/csc-iot-data.tar.gz -C dist zenodo-data

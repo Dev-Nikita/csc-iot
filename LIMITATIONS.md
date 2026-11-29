@@ -270,3 +270,15 @@ action order, which would spread each cell's hours-scale position at random.
 That is a further design change and is not in `RANDOMISED_ORDER.md`, which
 addresses the within-cell order only. Noted as a known remaining limitation
 rather than silently folded in.
+
+## L-SIGNTEST-001 --- a preregistered test that fails exits non-zero, by design
+
+`analysis/structural_signtest.py` exits non-zero when the preregistered sign
+test does not pass. On `d45-matrix-v1` it does not pass --- 96 of 101 resolvable
+signs, and the paper reports that as a failure of the test, with all five flips
+the same mechanism. A register row whose pass criterion is "the command exits 0"
+therefore cannot carry that matrix: a correct recompute of an adverse result
+would be recorded as a failure to recompute. The `identifiability_187` row names
+`b5-matrix-v2`, where the test passes 187 of 187 after the observability fix, and
+the d45 result is read from the paper and the shipped `structural.csv` rather
+than from an exit status. The exit convention is not changed to make a row pass.
