@@ -229,3 +229,49 @@ numbers answer different questions rather than that one method outperforms the
 other, and "161 independent design points" is corrected to "161 distinct design
 points", which is what the manuscript itself argues. It was shortened elsewhere
 so that it did not grow.
+
+---
+
+## 6. Third pass, 2026-11-29 — B7: one real inconsistency and one source divergence
+
+**B7-a. the supplement reported the old number under the new name. FIXED.**
+§S13-E read "Randomisation inference against the constrained mechanism rejects
+the sharp null of no assignment effect, on the pair the band judges, in 32 of 68
+cells" — which is the pair-fixed, post-selection reading, printed under the name
+of the test whose selection-aware answer is 38 of 68 in Table IV of the main
+text. Two different numbers under one name is a consistency failure, and it was
+mine. §S13-E now gives 38 of 68 as the selection-aware figure, names the
+best-to-runner-up statistic that makes it so, gives 32 of 68 as the post-selection
+reading and says it is the row Table IV prints beneath it, and states that the
+conditional permutation test's like-for-like counterpart is the pair-fixed 32 of
+68, because that test is pair-specific by construction.
+
+**B7-b. the abstract was still unconditional. FIXED.** It read "a randomisation
+test valid by the assignment mechanism". Removing the term `design-valid` from the
+body did not remove the claim from the abstract. It now reads "a randomisation
+test against the known assignment mechanism", which names the basis without
+asserting unconditional validity that the exclusion dependence does not support.
+
+**B7-c. the randomised-order arm had no row in the register. FIXED.** The
+abstract's headline figures came from an arm `data_availability.csv` did not
+mention, so `--package` could not have checked them. The register has a new
+level-A row, `order_within_arm`, naming `bdg2-forder-s42`, the recompute command
+and the per-cell correspondence table; it is 24 rows now, schema consistent, and
+the data-availability statement names the randomised-order arm beside the
+campaign and the seed arms. `package_reported_matrices.sh` packaged three
+matrices and now packages twelve: without the campaign roots, three level-A rows
+could not pass.
+
+**B7-d. three generations of the manuscript source existed at once. FIXED.**
+`paper/main.tex` carried today's text, `csc-iot-v2/paper/main.tex` was one
+generation behind, and `csc-iot-v2/paper/submission-ready/main.tex` older still —
+and `make_submission_folder.sh` builds from the second of those, so running it
+would have packaged the stale text over a correct PDF. All three now carry the
+same source, and §3 of `RELEASE_GATES_B4_B5.md` says to rebuild through the
+builder rather than by copying files.
+
+**Cover letter** is two pages again, with the campaign paragraph kept.
+
+B4 and B5 remain open and are now written out command by command in
+`RELEASE_GATES_B4_B5.md`. They cannot be run from here: this session reaches the
+Mac, and the analysis host is reachable only from it.

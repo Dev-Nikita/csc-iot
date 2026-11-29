@@ -17,7 +17,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MATRICES=(b5-matrix-v2 d45-matrix-v1 d6-pilot-v2)
+# The three matrices the Results tables rest on, then the campaign: the
+# register's level-A rows for mode_comparison, seed_variance and
+# order_within_arm name these roots, so a package without them cannot satisfy
+# the data-availability statement it is built to support. They go in ONE call,
+# because make_data_package.sh clears dist/zenodo-data on entry and a second
+# call would delete the first package rather than add to it.
+MATRICES=(b5-matrix-v2 d45-matrix-v1 d6-pilot-v2
+          bdg2-f-s42 bdg2-quiescence-s42 bdg2-reset-s42
+          bdg2-d-k1-s42 bdg2-d-k2-s42 bdg2-d-k3-s42 bdg2-d-k4-s42 bdg2-d-k5-s42
+          bdg2-forder-s42)
+REPORTED_BRANCHES=8118   # the three Results matrices
+CAMPAIGN_BRANCHES=7128   # the ablations, the five seed arms and the randomised order
 roots=()
 
 for name in "${MATRICES[@]}"; do
@@ -56,7 +67,8 @@ echo
 echo "tarball:"
 ls -l dist/csc-iot-data.tar.gz
 echo
-echo "branch total across the three (must be 8118):"
+echo "branch total (expected $((REPORTED_BRANCHES + CAMPAIGN_BRANCHES)) ="\
+     "$REPORTED_BRANCHES reported + $CAMPAIGN_BRANCHES campaign):"
 cat dist/zenodo-data/*/branch_index.txt | wc -l
 echo
 # The packaged RESULTS.md must be the corrected one. Checking that 0.1174 is
