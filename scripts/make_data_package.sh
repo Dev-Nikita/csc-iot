@@ -52,6 +52,12 @@ MODEJSON
   mkdir -p "$out/$name"
   cp "$root/matrix.json" "$out/$name/"
   [ -f "$root/jobs.csv" ] && cp "$root/jobs.csv" "$out/$name/"
+  # The frozen prefix-exclusion decision. mode_comparison.py reads it to decide
+  # that an arm is prefix-destroyed, and returns that as the ablation's RESULT
+  # before it would look for an objective table. Without it in the package the
+  # reset arm reads as a missing jobs.csv, which is the opposite of the finding:
+  # the audit reported exactly that.
+  [ -f "$root/prefix_exclusions.json" ] && cp "$root/prefix_exclusions.json" "$out/$name/"
   # THE PER-BRANCH FACTS, which are not logs.
   #
   # Four level-A rows -- decision_methods, prediction_mae, spanning_holdout and
@@ -62,8 +68,14 @@ MODEJSON
   # these three small files per branch or the register was claiming a level it
   # could not support; it now carries them. Execution logs still stay behind:
   # this is the state and the outcome of each branch, not its trace.
+  # startup.json travels too, for one reason: mode_comparison.py refuses an arm
+  # that declares mode=reset while every branch tore the topology down first --
+  # a full-protocol run wearing an ablation's name, which is the one error here
+  # that looks exactly like a result. That check globs startup.json, so without
+  # it the refusal silently cannot fire for a reader holding only the archive.
   ( cd "$root" && find . -mindepth 2 -maxdepth 2 \
-      \( -name anchor.json -o -name scenario.json -o -name outcome.json \) \
+      \( -name anchor.json -o -name scenario.json -o -name outcome.json \
+         -o -name startup.json \) \
       -print0 | tar --null -cf - -T - ) | ( cd "$out/$name" && tar -xf - )
   echo "  per-branch facts: $(find "$out/$name" -mindepth 2 -name '*.json' | wc -l | tr -d ' ') files, $(du -sh "$out/$name" | cut -f1) packaged"
   if [ "$mode" = "reset" ]; then
