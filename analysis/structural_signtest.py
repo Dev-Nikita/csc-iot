@@ -18,7 +18,13 @@ about.
 import argparse
 import csv
 import itertools
+import os
 import sys
+
+# Under `python3 -I` this script's own directory is not on sys.path and the
+# sibling import below fails. The audit reported it as
+# ModuleNotFoundError: band_sensitivity on the `identifiability_187` row.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import band_sensitivity as bs
 

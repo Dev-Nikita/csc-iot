@@ -102,6 +102,25 @@ def check_schema(rows):
     return problems
 
 
+def _resolve_raw_root(raw, name):
+    """Where this matrix actually is in the raw tree.
+
+    One --raw directory cannot hold every matrix: the three reported ones sit
+    under three different stack ids, because a stack id is content-derived and
+    they ran on three substrates. So a name that is not directly under --raw is
+    searched for one level up, and an ambiguous name is returned unresolved so
+    the command fails visibly rather than against a silently different root.
+    """
+    import glob as _glob
+    direct = os.path.join(raw, name)
+    if os.path.isdir(direct):
+        return direct
+    parent = os.path.dirname(raw.rstrip(os.sep)) or raw
+    hits = [d for d in _glob.glob(os.path.join(parent, "*", name))
+            if os.path.isdir(d) and "_quarantine" not in d and "_legacy" not in d]
+    return hits[0] if len(hits) == 1 else direct
+
+
 def substitute(cmd, paths):
     for key, value in paths.items():
         cmd = cmd.replace("{" + key + "}", value)
@@ -182,12 +201,18 @@ def main():
             #
             # Level B and C say a reader does NOT get what the step needs, so
             # those are checked where the inputs actually are: the raw tree.
-            base = (args.package or "") if r["level"] == "A" else (args.raw or "")
+            level_a = r["level"] == "A"
+            base = (args.package or "") if level_a else (args.raw or "")
             paths = {"package": args.package or "", "raw": base,
                      "rcaeval_root": args.rcaeval_root}
-            # {root} means every source run of this row, one at a time.
-            roots = [os.path.join(base, s)
-                     for s in r["source_run"].split(";")] or [""]
+            # {root} means every source run of this row, one at a time. A
+            # level-A row resolves inside the flat package; a level-B row
+            # resolves per matrix in the raw tree, where each may live under a
+            # different stack id.
+            names = r["source_run"].split(";")
+            roots = [os.path.join(base, n) if level_a
+                     else _resolve_raw_root(args.raw or "", n)
+                     for n in names] or [""]
             outcomes = []
             for root in (roots if "{root}" in cmd else [None]):
                 p = dict(paths)

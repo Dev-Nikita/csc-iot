@@ -52,12 +52,21 @@ MODEJSON
   mkdir -p "$out/$name"
   cp "$root/matrix.json" "$out/$name/"
   [ -f "$root/jobs.csv" ] && cp "$root/jobs.csv" "$out/$name/"
+  # THE PER-BRANCH FACTS, which are not logs.
+  #
+  # Four level-A rows -- decision_methods, prediction_mae, spanning_holdout and
+  # cost_sensitivity -- read anchor.json, scenario.json and outcome.json per
+  # branch through analysis/branches.py. The package carried only jobs.csv and
+  # the derived tables, so all four failed with "no branches under ..." against
+  # the archive while passing on the analysis host. Either the archive carries
+  # these three small files per branch or the register was claiming a level it
+  # could not support; it now carries them. Execution logs still stay behind:
+  # this is the state and the outcome of each branch, not its trace.
+  ( cd "$root" && find . -mindepth 2 -maxdepth 2 \
+      \( -name anchor.json -o -name scenario.json -o -name outcome.json \) \
+      -print0 | tar --null -cf - -T - ) | ( cd "$out/$name" && tar -xf - )
+  echo "  per-branch facts: $(find "$out/$name" -mindepth 2 -name '*.json' | wc -l | tr -d ' ') files, $(du -sh "$out/$name" | cut -f1) packaged"
   if [ "$mode" = "reset" ]; then
-    # Only anchor.json, and with the branch directory names kept: those names
-    # are how the manifest refers to a branch, and the prefix states are read
-    # per branch.
-    ( cd "$root" && find . -mindepth 2 -maxdepth 2 -name anchor.json -print0 \
-        | tar --null -cf - -T - ) | ( cd "$out/$name" && tar -xf - )
     cat > "$out/$name/NO_JOBS_CSV.md" <<'RESETNOTE'
 # Why this arm has no jobs.csv
 
@@ -97,6 +106,10 @@ HASHCHK
     b5-matrix-v2)
       required=(structural.csv decisions.csv crc_calibration.csv crc_curve_independent.csv) ;;
     d45-matrix-v1)
+      required=(structural.csv) ;;
+    d6-pilot-v2)
+      # value_of_protocol reads this matrix's structural.csv too; without it two
+      # level-A rows failed on a file the package never carried.
       required=(structural.csv) ;;
     bdg2-forder-s42)
       # The randomised-order arm's reference set IS the evidence: without

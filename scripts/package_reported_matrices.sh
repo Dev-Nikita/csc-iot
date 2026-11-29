@@ -45,9 +45,21 @@ for name in "${MATRICES[@]}"; do
        exit 1 ;;
   esac
   root="${found[0]}"
-  for f in matrix.json jobs.csv; do
-    [ -f "$root/$f" ] || { echo "REFUSED: $root/$f is missing" >&2; exit 1; }
-  done
+  [ -f "$root/matrix.json" ] || { echo "REFUSED: $root/matrix.json is missing" >&2; exit 1; }
+  # A mode-reset arm has no objective table and must not: see the note
+  # make_data_package.sh writes into that arm's directory. This wrapper used to
+  # refuse here, before the exemption downstream could apply.
+  if [ ! -f "$root/jobs.csv" ]; then
+    mode=$(python3 - "$root/matrix.json" <<'MODEJSON'
+import json, sys
+print(json.load(open(sys.argv[1])).get("mode", ""))
+MODEJSON
+)
+    [ "$mode" = "reset" ] || {
+      echo "REFUSED: $root/jobs.csv is missing and mode is ${mode:-unset}, not reset" >&2
+      exit 1
+    }
+  fi
   branches=$(find "$root" -maxdepth 1 -type d ! -path "$root" | wc -l | tr -d ' ')
   printf 'found  %-16s %s  (%s branch directories)\n' "$name" "$root" "$branches"
   roots+=("$root")
