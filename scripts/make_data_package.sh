@@ -22,11 +22,56 @@ rm -rf "$out"; mkdir -p "$out"
 
 for root in "$@"; do
   name=$(basename "$root")
-  for f in matrix.json jobs.csv; do
-    [ -f "$root/$f" ] || { echo "REFUSED: $root/$f is missing" >&2; exit 1; }
-  done
+  [ -f "$root/matrix.json" ] || { echo "REFUSED: $root/matrix.json is missing" >&2; exit 1; }
+  # A mode-reset arm has no jobs.csv and must not, which is the result rather
+  # than a gap: every branch started from whatever its predecessor left, no cell
+  # holds a majority prefix state, and mode_comparison.py reports it
+  # categorically from the per-branch anchor.json files without ever reading an
+  # objective table. Refusing it as a partial matrix would have kept the one arm
+  # whose finding is "these comparisons are not licensed" out of the archive.
+  # The exemption is narrow: mode must say reset, and the anchor files the
+  # verdict rests on must be there.
+  mode=$(python3 - "$root/matrix.json" <<'MODEJSON'
+import json, sys
+print(json.load(open(sys.argv[1])).get("mode", ""))
+MODEJSON
+)
+  if [ ! -f "$root/jobs.csv" ]; then
+    if [ "$mode" != "reset" ]; then
+      echo "REFUSED: $root/jobs.csv is missing and mode is ${mode:-unset}, not reset" >&2
+      exit 1
+    fi
+    n_anchor=$(find "$root" -mindepth 2 -maxdepth 2 -name anchor.json | wc -l | tr -d ' ')
+    [ "$n_anchor" -gt 0 ] || {
+      echo "REFUSED: $root declares mode=reset but holds no */anchor.json; the" >&2
+      echo "         categorical verdict rests on those files" >&2
+      exit 1
+    }
+    echo "mode=reset: $name packaged without jobs.csv ($n_anchor anchor files)"
+  fi
   mkdir -p "$out/$name"
-  cp "$root/matrix.json" "$root/jobs.csv" "$out/$name/"
+  cp "$root/matrix.json" "$out/$name/"
+  [ -f "$root/jobs.csv" ] && cp "$root/jobs.csv" "$out/$name/"
+  if [ "$mode" = "reset" ]; then
+    # Only anchor.json, and with the branch directory names kept: those names
+    # are how the manifest refers to a branch, and the prefix states are read
+    # per branch.
+    ( cd "$root" && find . -mindepth 2 -maxdepth 2 -name anchor.json -print0 \
+        | tar --null -cf - -T - ) | ( cd "$out/$name" && tar -xf - )
+    cat > "$out/$name/NO_JOBS_CSV.md" <<'RESETNOTE'
+# Why this arm has no jobs.csv
+
+This is the fresh-topology ablation. Each branch started from whatever state its
+predecessor left, so no cell holds a majority prefix state and no branch is
+licensed for comparison. There is nothing to score, and scoring it anyway would
+produce an objective table whose rows are not comparable with each other.
+
+The arm's result is therefore categorical and is read from the per-branch
+`anchor.json` files shipped here: `analysis/mode_comparison.py` reconstructs the
+prefix state of every branch, finds the distinct states per cell, and reports the
+arm as prefix-destroyed before it would otherwise look for an objective table.
+RESETNOTE
+  fi
   # matrix.json names scenarios_file and scenarios_hash but the file itself was
   # never packaged, so a reader could see WHICH design points were declared only
   # by their name. Without it the per-scenario seeds, onsets, severities and
@@ -72,8 +117,14 @@ HASHCHK
   # one row per branch: which branch, which action, which scenario. The objective
   # components are already in jobs.csv; this is the index that ties them to the
   # directory names the manifests use.
-  ( cd "$root" && for d in [as]*-*; do [ -d "$d" ] || continue; echo "$d"; done ) \
-    | sort > "$out/$name/branch_index.txt"
+  # The old glob was [as]*-*, which matches the reported matrices' branch
+  # directories and NOT the campaign's: those are named c01-a02-NO_OP-r01. Every
+  # campaign matrix would have been packaged with an EMPTY branch index, and the
+  # branch total printed afterwards would have counted only the first three
+  # matrices while appearing to count all of them.
+  ( cd "$root" && find . -mindepth 1 -maxdepth 1 -type d \
+      ! -name '_*' ! -name '.*' -printf '%f\n' ) \
+    | grep -E -- '(-a|^[as][^-]*-)' | sort > "$out/$name/branch_index.txt"
   n=$(wc -l < "$out/$name/branch_index.txt" | tr -d ' ')
   echo "packaged $name: $n branches"
 done
