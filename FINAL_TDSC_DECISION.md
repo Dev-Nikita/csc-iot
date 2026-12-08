@@ -326,3 +326,83 @@ statement of fact as of this run and was not one before it.
 `scripts/audit_repo.sh`, `scripts/make_submission_folder.sh`, ORCID, both
 authors on the AI-use declaration, the one flagged bibliography entry, and the
 merged proof.
+
+---
+
+## 8. External audit of 2026-12-08: what was accepted, what was refused
+
+Four of the audit's blockers were real contradictions between documents and are
+fixed. The scores and the probability ranges in it are one reader's judgement and
+are recorded as that, not acted on.
+
+**A1 accepted.** Supplement S13.F said "The resolvability verdict is conservative
+in consequence" while Section VII of the main text says the net direction of bias
+in between-action comparisons is not identified. The supplement drew the
+inference the main text refuses. S13.F now carries the main text's wording and
+says so.
+
+**A2 accepted.** S3.B said calibration and test anchors come from "disjoint seed
+blocks" and S4.G spoke of "unseen seeds", while S12 says one master seed drives
+all three matrices with no independent seed replication. Both are true of
+*derived* per-scenario streams and false of independent replications. The four
+terms -- master seed, derived scenario seed, replay repetition, independent seed
+replication -- are now defined once where the master seed is declared, and the
+two earlier passages say "derived".
+
+**A4 accepted, and the defect was larger than reported.** The main text called
+the randomisation test "multiplicity-controlled". It is not: the randomisation
+arm tests each cell at p <= 0.05 against that cell's own 2000-assignment
+reference set with no correction across the 68 cells, and the Holm control over
+three pairs belongs to the conditional permutation test in
+`paired_comparator.py`. The phrase is removed and a new supplement subsection
+states which procedure controls which family, including the exact two-sided floor
+of 0.10 at three repeats that makes a three-repeat matrix UNAVAILABLE rather than
+negative, and that the 38-of-68 against 19-of-68 comparison needs no across-cell
+correction because both sides count cells under their own criterion on one
+denominator.
+
+**A5 accepted.** Three errors in the cover letter, one of them a misstated
+result. "161 design points and three fault mechanisms" -- Table I has five
+(D1, D3, D4, D5, D6). "45 of 60" sat immediately after the 8118-branch count,
+where it belongs to the audited single-scenario run. "Changes no winner" --
+the position adjustment changes no winner among the 19 cells the band resolves
+and changes 8 of 72 overall, which the letter now states in full. The seed
+sentence is scoped to the three reported matrices, with the five derived-seed
+arms named as the nearest thing to a replication.
+
+**B1 accepted.** Kalibera and Jones, ISMM 2013, was absent, and it is the nearest
+methodological work to this paper's question: variance components of repeated
+executions and how many repetitions a comparison needs. Both candidate DOIs in
+circulation resolve to one Crossref record, each listed as the other's
+alternative id; the entry uses 10.1145/2464157.2464160, pages 63--74, verified at
+Crossref rather than from memory. The differentiating sentence says what that
+literature does not ask: whether the compared executions were entitled to be
+compared, since it treats runs as exchangeable realisations of their
+configurations -- which, for recovery actions from a shared decision state, is
+the premise under test.
+
+**Refused, with reasons.**
+
+*Moving Section III and Figure 1 to the supplement (C1, C2).* The audit is right
+that CSC's specification competes for attention with the methodology, and about
+210 words of it have been cut here instead. Moving it wholesale is refused for a
+concrete reason, not a preference: Section VII references \eqref{eq:scm},
+\eqref{eq:int}, \eqref{eq:crc} and \eqref{eq:loss}, so the equations would have
+to be duplicated or those passages rewritten, a day before freeze, for a
+presentational gain the framing sentence on page 1 already obtains.
+
+*The RCAEval preprint arXiv:2609.27069.* Not cited, because it could not be
+verified from here. An unverifiable citation is worse than a missing one.
+
+*Rewriting the abstract.* The proposed version drops the two degenerate
+comparisons. A negative result in the abstract buys more credit with a
+dependability editor than a tidier number list.
+
+*Action-specific dispersion (P0.3).* Worth doing and not done: the band is
+already reported under four readings including the worst single cell at 2.8x the
+pooled value, which bounds heterogeneity across cells but not across actions. If
+it is run, it belongs in the supplement and changes no headline figure. Named as
+open rather than quietly skipped.
+
+Page count after this round: main 13, supplement 11. The supplement grew by one
+page and carries no page charge.
