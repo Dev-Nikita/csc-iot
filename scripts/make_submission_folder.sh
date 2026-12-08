@@ -124,4 +124,5 @@ if [ "$fail" -ne 0 ]; then
   echo "REFUSED: the submission folder does not build cleanly on its own." >&2
   exit 1
 fi
+bash scripts/write_version_txt.sh
 echo "submission folder rebuilt and verified"
