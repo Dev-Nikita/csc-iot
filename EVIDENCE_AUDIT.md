@@ -187,3 +187,10 @@ Three things this table does and does not say.
 Manuscript correspondence: Table IV of `paper/main.tex` carries exactly these five
 rows; the 36/72 conditional row is printed beneath a rule to mark the change of
 denominator.
+
+## Host run 2026-12-09, commit 9e6fe89 (verify_decomposition.py sha256 82335db002e8877c)
+
+- Decomposition from records: 890 anchors, 13 split, 454 resolved / 436 unresolved; 423 of 877 without split cells. Matches main text.
+- Self-inclusion: S differs from R at 2 of 454 with S inside R (d45 0/30, b5 2/424); with S left out of R, 7 of 455 (d45 2/27, b5 5/428). Main text now states both.
+- Transfer block without the 13 split cells (evaluate.py --transfer-only-listed): 187 anchors, random CRA 0.660; baselines 0.882, CSC/A1a/A2 0.893, A1b 0.952; order of Table VI unchanged; CSC acts at the same 102 anchors. Stated in the supplement.
+- Outputs on host: data/derived/verify_decomposition.txt, data/derived/transfer_without_splits.txt.
