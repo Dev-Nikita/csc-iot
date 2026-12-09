@@ -215,6 +215,19 @@ procedure are published, the inputs come from their original publisher.
 
 ## L-PACKAGE-001 --- The accounting audit needs the raw branch tree
 
+**CLOSED 2026-12-09.** The v0.8 package carries `anchor.json` and `outcome.json`
+per branch, which is everything `analysis/audit_accounting.py` reads besides
+`matrix.json`. Run against `dist/zenodo-data/<matrix>` on the analysis host it
+covered 6210, 1800 and 108 branches -- the full count of each reported matrix --
+with 0 violations and exit 0, and the degradation-effect bound bound on 3672,
+1233 and 108 of them. The audit is level A in the register and the manuscript.
+An accounting pass is not a prefix-identity pass: the 13 split cells of
+`d45-matrix-v1` are a separate finding and remain reported as such. The text
+below is the limitation as it stood before the package carried the per-branch
+facts, kept as the record of why it was ever level B.
+
+### As originally recorded
+
 **Status: OPEN and bounded.**
 
 `analysis/audit_accounting.py` reads per-branch records, not the aggregated

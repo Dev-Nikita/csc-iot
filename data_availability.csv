@@ -22,4 +22,4 @@ C7,order_within_arm,sec:results-campaign,bdg2-forder-s42,order-within-forder.txt
 -,spanning_holdout,tab:spanning,b5-matrix-v2,jobs.csv,python3 -I analysis/regime_holdout.py {root} {root}/jobs.csv --regime spanning,A,no,yes,supporting,unverified,
 -,run_inventory,tab:runs,all,run_inventory.csv,python3 -I analysis/make_run_inventory.py /tmp/table_runs_recheck.tex,A,no,yes,provenance,unverified,
 -,scenario_design,tab:scenarios,all,scenarios.json,python3 -I scripts/gen_campaign_scenarios.py --out /dev/stdout,A,no,yes,provenance,unverified,
--,accounting_audit,sec:results-audit,b5-matrix-v2;d45-matrix-v1;d6-pilot-v2,audit output,python3 -I analysis/audit_accounting.py {root},B,no,partial,central,unverified,L-PACKAGE-001
+-,accounting_audit,sec:results-audit,b5-matrix-v2;d45-matrix-v1;d6-pilot-v2,audit output,python3 -I analysis/audit_accounting.py {root},A,no,yes,central,unverified,
