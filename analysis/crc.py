@@ -63,7 +63,7 @@ def run_id(rec):
 
 
 def calibrate(cal_rows, risk, unc, fail, u_max, delta, grid=None):
-    """tau_hat by equation (9): the LARGEST threshold whose corrected empirical
+    """tau_hat by equation (8): the LARGEST threshold whose corrected empirical
     risk is still at or below delta.
 
     risk, unc and fail are dicts keyed by branch name: the predicted risk of the
@@ -77,7 +77,7 @@ def calibrate(cal_rows, risk, unc, fail, u_max, delta, grid=None):
                                                         []).append(r)
     if len(runs) < 2:
         raise SystemExit(
-            f"REFUSED: {len(runs)} calibration run(s). Equation (9)'s correction "
+            f"REFUSED: {len(runs)} calibration run(s). Equation (8)'s correction "
             "is meaningless at n=1 and the guarantee would be a decoration.")
 
     if grid is None:
@@ -116,7 +116,7 @@ def main():
     ap.add_argument("root")
     ap.add_argument("jobs_csv")
     ap.add_argument("--delta", type=float, default=0.10,
-                    help="declared risk level; equation (9) makes the "
+                    help="declared risk level; equation (8) makes the "
                          "calibration sample size a consequence of this, see "
                          "predictor.min_calibration_runs")
     ap.add_argument("--u-max", type=float, default=0.15)
