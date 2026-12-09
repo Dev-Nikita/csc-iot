@@ -42,8 +42,15 @@ def design_point(rec):
             rec["workload_level"])
 
 
-def load_rows(root, jobs_csv):
+def load_rows(root, jobs_csv, only_listed=False):
     rows = lt.load(root)
+    if only_listed:
+        # Sensitivity runs only: keep the branches the jobs file lists, so a
+        # filtered jobs file (e.g. without split cells) selects a subset.
+        import csv
+        with open(jobs_csv, newline="", encoding="utf-8") as fh:
+            listed = {r["branch"] for r in csv.DictReader(fh)}
+        rows = [r for r in rows if os.path.basename(r["dir"]) in listed]
     lt.targets(rows, jobs_csv)
     for r in rows:
         r["point"] = design_point(r["rec"])

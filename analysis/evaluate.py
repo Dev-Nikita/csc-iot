@@ -207,6 +207,9 @@ def main():
                          "eta_J comes from its own replay dispersion, because "
                          "the band is a property of the measurement being "
                          "scored.")
+    ap.add_argument("--transfer-only-listed", action="store_true",
+                    help="evaluate only the transfer branches the jobs file lists "
+                         "(sensitivity runs with a filtered jobs file)")
     ap.add_argument("--transfer-jobs",
                     help="jobs.csv for --transfer-root")
     ap.add_argument("--dry-run", action="store_true",
@@ -280,7 +283,8 @@ def main():
     if args.transfer_root:
         if not args.transfer_jobs:
             sys.exit("--transfer-root needs --transfer-jobs")
-        t_rows = predictor.load_rows(args.transfer_root, args.transfer_jobs)
+        t_rows = predictor.load_rows(args.transfer_root, args.transfer_jobs,
+                                     only_listed=args.transfer_only_listed)
         t_jobs = list(csv.DictReader(open(args.transfer_jobs)))
         t_eta = bs.quantile([abs(a_ - b_) for cell in _cells(t_rows).values()
                              for a_, b_ in itertools.combinations(cell, 2)], 0.95)

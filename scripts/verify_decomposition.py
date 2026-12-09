@@ -30,7 +30,8 @@ Four things are printed per matrix and in total:
   4. with --write-filtered DIR, a copy of each jobs.csv without the split cells,
      so evaluate.py can be re-run on identity-preserving anchors only:
        python3 -I analysis/evaluate.py <b5> <b5>/jobs.csv --delta 0.10 \\
-         --transfer-root <d45> --transfer-jobs DIR/d45-matrix-v1.jobs.csv
+         --transfer-root <d45> --transfer-only-listed \\
+         --transfer-jobs DIR/d45-matrix-v1.jobs.csv
 
 Read-only unless --write-filtered is given. A disagreement with the manuscript
 is a finding, not a rounding error.
@@ -94,7 +95,7 @@ def load(root):
         # Parse before touching the defaultdict: a row without a usable J_obs
         # (an aborted branch) must not leave an empty action list behind.
         try:
-            obs = (int(r["repeat"]), float(r["J_obs"]))
+            obs = (int(str(r["repeat"]).lstrip("r")), float(r["J_obs"]))
             key, act = (r["scenario"], r["anchor"]), r["action"]
         except (KeyError, ValueError):
             skipped += 1
