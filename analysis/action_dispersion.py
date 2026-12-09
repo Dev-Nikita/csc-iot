@@ -28,6 +28,7 @@ import argparse
 import collections
 import csv
 import itertools
+import json
 import os
 import sys
 
@@ -55,12 +56,32 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jobs_csv")
     ap.add_argument("--out", help="write the per-cell table here (CSV)")
+    ap.add_argument("--prefix-exclusions", dest="excl",
+                    help="the matrix's prefix_exclusions.json. Cells whose "
+                         "branches reconstructed more than one anchor state "
+                         "are dropped before anything is computed: mixing "
+                         "unlicensed with admissible anchors is the error this "
+                         "analysis exists to avoid making elsewhere.")
     args = ap.parse_args()
 
     with open(args.jobs_csv, newline="", encoding="utf-8") as fh:
         rows = [r for r in csv.DictReader(fh)]
     if not rows:
         sys.exit("REFUSED: no rows")
+
+    drop = set()
+    if args.excl:
+        with open(args.excl, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        for c in doc.get("split_cells", []):
+            cell = c.get("cell", c)
+            if isinstance(cell, (list, tuple)) and len(cell) >= 2:
+                drop.add((str(cell[0]), str(cell[1])))
+            elif isinstance(cell, str) and "-" in cell:
+                a, b = cell.split("-")[:2]
+                drop.add((a, b))
+        print(f"dropping {len(drop)} cells that do not hold prefix identity, "
+              f"under policy {doc.get('policy','unrecorded')}\n")
 
     # cell -> action -> [J_obs]
     cells = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -69,7 +90,10 @@ def main():
             j = float(r["J_obs"])
         except (KeyError, ValueError):
             continue
-        cells[(r["scenario"], r["anchor"])][r["action"]].append(j)
+        key = (r["scenario"], r["anchor"])
+        if key in drop:
+            continue
+        cells[key][r["action"]].append(j)
 
     per_action = collections.defaultdict(list)
     for acts in cells.values():
@@ -92,9 +116,11 @@ def main():
     spread = (max(band_action.values()) / min(band_action.values())
               if band_action and min(band_action.values()) > 0 else float("nan"))
     print(f"\nratio of the widest to the narrowest action band: {spread:.3f}")
-    print("A ratio near 1 says the pooled band is not standing in for three "
-          "different\ndistributions. A large ratio is an adverse finding about "
-          "the instrument and is\nreported as one.")
+    print("This ratio is descriptive. There is no preregistered threshold on it "
+          "and none is\nasserted here: it says how far one pooled number is "
+          "standing in for three\ndistributions, and the classification counts "
+          "below are what decides whether that\nmatters for any reported "
+          "verdict.")
 
     out = []
     counts = collections.Counter()
