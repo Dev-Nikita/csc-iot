@@ -89,13 +89,18 @@ def load(root):
     with open(os.path.join(root, "jobs.csv"), newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     cells = collections.defaultdict(lambda: collections.defaultdict(list))
+    skipped = 0
     for r in rows:
+        # Parse before touching the defaultdict: a row without a usable J_obs
+        # (an aborted branch) must not leave an empty action list behind.
         try:
-            cells[(r["scenario"], r["anchor"])][r["action"]].append(
-                (int(r["repeat"]), float(r["J_obs"])))
+            obs = (int(r["repeat"]), float(r["J_obs"]))
+            key, act = (r["scenario"], r["anchor"]), r["action"]
         except (KeyError, ValueError):
+            skipped += 1
             continue
-    return rows, cells
+        cells[key][act].append(obs)
+    return rows, cells, skipped
 
 
 def band_of(cells):
@@ -144,7 +149,7 @@ def main():
     T = collections.Counter()
     for root in args.roots:
         name = os.path.basename(root.rstrip("/"))
-        rows, cells = load(root)
+        rows, cells, skipped = load(root)
         splits, n_hash = split_cells(root)
         band = band_of(cells)
         a, kt, rnd = analyse(cells, band)
@@ -152,7 +157,8 @@ def main():
         band2 = band_of(kept)
         a2, kt2, rnd2 = analyse(kept, band2)
         print(f"\n== {name}")
-        print(f"   anchors {len(cells)}   split {len(splits)}   anchor.json read {n_hash}")
+        print(f"   anchors {len(cells)}   split {len(splits)}   anchor.json read {n_hash}"
+              f"   jobs rows {len(rows)}, without usable repeat/J_obs {skipped}")
         print(f"   band {band:.6f}   resolved {a['resolved']}   unresolved {a['unresolved']}")
         print(f"   without the split cells: band {band2:.6f}   resolved {a2['resolved']}"
               f"   unresolved {a2['unresolved']}   of {len(kept)}")
