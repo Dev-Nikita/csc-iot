@@ -235,16 +235,34 @@ def revert(mech, L):
         sh(["docker", "unpause", cname(L)], check=False)
 
 def act(action, mech, L):
-    if action == "WAIT": return
+    """Launch the action WITHOUT waiting for it, so the branch's timeline is the
+    same whatever the action does. The smoke test showed `patronictl failover`
+    blocking for over a minute while the leader was paused; that blocking is an
+    outcome of the action (recorded as action_rc / action_s), not a failure of
+    the branch."""
+    if action == "WAIT": return None
     if action == "RESTART":
         if mech == "hang": sh(["docker", "unpause", cname(L)], check=False)
-        sh(["docker", "restart", "-t", "10", cname(L)], timeout=120); return
-    if action == "FAILOVER":
+        cmd = ["docker", "restart", "-t", "10", cname(L)]
+    elif action == "FAILOVER":
         others = [m for m in members() if m["Member"] != L]
-        if not others: return
+        if not others: return None
         cand = min(others, key=lambda m: (lag_mb(m), m["Member"]))["Member"]
-        dc(["exec", "-T", cand, "/opt/patroni/bin/patronictl", "-c", "/tmp/patroni.yml",
-            "failover", "--candidate", cand, "--force"], check=False, timeout=60)
+        cmd = ["docker", "compose", "-p", PROJECT, "exec", "-T", cand, "/opt/patroni/bin/patronictl",
+               "-c", "/tmp/patroni.yml", "failover", "--candidate", cand, "--force"]
+    else:
+        raise ValueError(action)
+    p = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p.t0 = time.time()
+    return p
+
+def finish_action(p, grace=60):
+    if p is None: return {"action_rc": "", "action_s": ""}
+    try:
+        rc = p.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
+        p.kill(); rc = "timeout"
+    return {"action_rc": rc, "action_s": round(time.time() - p.t0, 1)}
 
 class PrimaryMonitor(threading.Thread):
     """Seconds in which two or more nodes report themselves writable."""
@@ -295,7 +313,7 @@ def run_branch(b, design, anchors_dir, out_dir):
                                "--start-seq", str(seq0)], cwd=HERE)
     mon = PrimaryMonitor(); mon.start()
     time.sleep(F); inject(mech, L)
-    time.sleep(design["decision_delay_s"]); act(b["action"], mech, L)
+    time.sleep(design["decision_delay_s"]); proc = act(b["action"], mech, L)
     dur = design["mechanisms"][mech]["duration_s"]
     if dur:
         rest = F + dur - (F + design["decision_delay_s"])
@@ -303,21 +321,24 @@ def run_branch(b, design, anchors_dir, out_dir):
         revert(mech, L)
     writer.wait(timeout=H + 120)
     mon.stop = True; mon.join(timeout=10)
-    revert(mech, L); wait_healthy(design["settle_s"])
+    revert(mech, L)
+    action_out = finish_action(proc)
+    wait_healthy(design["settle_s"])
     L2 = leader()
     present = [int(x) for x in psql(L2, f"SELECT client_seq FROM pilot_writes WHERE client_seq >= {seq0}",
                                     timeout=30).split()] if L2 else []
     acks = [json.loads(l) for l in open(os.path.join(HERE, "out", os.path.basename(ack)))]
     o = outcomes(acks, present, F, H, rate)
     tl2 = int(psql(L2, "SELECT timeline_id FROM pg_control_checkpoint()")) if L2 else None
-    row.update(o, aborted=0, leader_after=L2, timeline_after=tl2, dual_primary_s=mon.dual,
+    row.update(o); row.update(action_out)
+    row.update(aborted=0, leader_after=L2, timeline_after=tl2, dual_primary_s=mon.dual,
                J_obs=round(objective(o, H, mon.dual), 6))
     return row
 
 COLUMNS = ["branch", "scenario", "anchor", "action", "repeat", "J_obs", "arm", "mechanism", "rate",
            "order", "attempts", "aborted", "fp_hash", "fp_match", "leader_before", "leader_after",
            "timeline_before", "timeline_after", "acked", "acked_lost", "unavailable_s", "rto_s",
-           "failed_attempts", "dual_primary_s", "fp_diff", "error"]
+           "failed_attempts", "dual_primary_s", "action_rc", "action_s", "fp_diff", "error"]
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
