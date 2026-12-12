@@ -1,57 +1,84 @@
 #!/usr/bin/env python3
-"""Independent-reference validation of evaluation procedures (Gate 1).
+"""Out-of-sample winner agreement of evaluation procedures (Gate 1).
 
     python3 -I analysis/independent_reference.py <matrix-root> [<matrix-root> ...]
-        --k-eval K --k-ref K [--prefix-exclusions] [--out-dir DIR] [--boot 2000]
+        --k-eval K --k-ref K [--strict-prefix] [--cluster anchor|design-point]
+        [--out-dir DIR] [--tag TAG] [--boot 2000] [--seed N]
 
-QUESTION. Does a preference formed on one group of executions survive on a
-DISJOINT group of executions of the same cell? The repeat mean of all
-executions is NOT treated as ground truth: every procedure forms its verdict on
-the evaluation group E only, and is scored against a reference group F that
-shares no outcome observation with E.
+QUESTION. Does a preference formed on one group of executions agree with the
+winner on a DISJOINT group of executions of the same anchor? This is
+out-of-sample winner agreement. It is not probability of correct selection: the
+reference group is itself a noisy measurement, so neither group is ground truth,
+and the repeat mean of all executions is never used.
 
-PARTITIONS (prespecified, not chosen after looking). Inside each cell the
-first K_eval + K_ref repeat indices (by repeat id) are split in every possible
-way into E (size K_eval) and F (size K_ref). When K_eval == K_ref each
-unordered split is scored in both directions. Cells that lack K_eval + K_ref
-usable repeats for every action are skipped and counted.
+PARTITIONS (fixed before looking). Inside each anchor the first
+K_eval + K_ref repeats (by repeat id) are split in every possible way into an
+evaluation group E (size K_eval) and a reference group F (size K_ref). Anchors
+lacking K_eval + K_ref usable repeats for some action are skipped and counted.
 
-DEPENDENCE. Partitions of one cell share data and are not independent. Every
-rate is computed per cell first (averaged over that cell's partitions), and
-every interval is a percentile bootstrap over CELLS, never over partitions.
+WHAT SEES WHAT (the leakage rule, enforced by the code structure):
+  * verdicts() receives the E values of every anchor of one matrix for one
+    partition and nothing else. Every band, every gap quantile and every test
+    statistic is computed inside it, from E only.
+  * reference() receives one anchor's F values and the already-fixed choice.
+    No quantity computed from F flows back into a verdict.
+  * The gap quantile levels and alpha are constants of this file, not tuned.
+  tests/test_independent_reference.py checks that changing every F value
+  leaves every verdict unchanged.
 
-PROCEDURES, all applied to E alone (lower J is better):
-  single        forced winner from the first execution in E (one per action)
-  mean          forced winner from the E means
-  gap@q         declares the E-mean winner when its gap to the runner-up exceeds
-                the q-quantile of all E gaps of the matrix (coverage curve)
-  pooled        historical rule: gap > pooled Q95 of within-action |dJ| in E
-  action        gap > Q95 of the winning action's within-action |dJ| in E
-  pair          gap > Q95 of the two compared actions' within-action |dJ| in E
-  welch         best vs every other action, two-sided Welch t, Holm, alpha .05
-                (needs K_eval >= 2)
-  mcb           Hsu-type multiple comparison with the best (minimisation),
-                Bonferroni-approximated critical value over m-1 contrasts,
-                pooled within-cell SD, alpha .05 (needs K_eval >= 2)
-All bands are recomputed on E of the same partition, so no threshold sees F.
+DEPENDENCE. Splits of one anchor share data, and anchors of one design point
+share a scenario. Rates are computed per anchor first (averaged over that
+anchor's splits). Intervals are percentile bootstraps over clusters, stratified
+by matrix: --cluster anchor resamples anchors; --cluster design-point resamples
+(matrix, scenario) design points with all their anchors. A matrix without a
+scenario column has one design point and cannot support design-point intervals;
+it is reported and its intervals are left blank.
+
+PROCEDURES, on E alone (lower J is better; m actions; k = |E| per action):
+  single      forced winner of the first execution in E
+  mean        forced winner of the E means
+  gap@q       E-mean winner if its gap to the runner-up exceeds the q-quantile of
+              the matrix's E gaps in this partition (fixed q grid)
+  pooled      gap > pooled Q95 of within-action |dJ| in E (the declared rule)
+  action      gap > Q95 of the winning action's within-action |dJ| in E
+  pair        gap > Q95 of the two compared actions' within-action |dJ| in E
+  welch       E-mean winner if, against every other action, a two-sided Welch t
+              test rejects under Holm at alpha .05 and the winner's mean is
+              strictly lower (needs k >= 2)
+  mcb         Hsu-type multiple comparison with the best for minimisation:
+              winner if mean_j - mean_best > c * s * sqrt(2/k) for every j, with s
+              the pooled within-anchor SD (df = m(k-1)) and c the one-sided t
+              quantile at alpha/(m-1) (Bonferroni approximation to Dunnett's
+              constant, conservative) (needs k >= 2)
+  welch_c, mcb_c
+              the same, but abstaining whenever any group entering the test has
+              zero sample variance in E. With k = 2 a zero variance means two
+              identical executions; the unmodified tests treat it as an exact
+              measurement (Welch p -> 0 if the means differ, MCB c*s -> 0), which
+              is the mathematical limit but not a defensible inference.
+Ties: a tie for the best E mean (or E value) yields no winner for every
+declaring procedure (forced procedures then take the lexicographically first
+action, and the tie is counted).
 
 REFERENCE, on F alone:
-  agree         chosen action is the F-mean best
-  regret        F-mean(chosen) - min F-mean
-  confirmed     chosen beats every other action on F (band: by > F pooled Q95;
-                test: Welch two-sided, Holm, when K_ref >= 2)
-  contradicted  some action beats the chosen one on F by the same standard
-  inconclusive  neither
-Rates for declaring procedures are conditional on declaring; coverage is the
-share of (cell, partition) units where the procedure declares.
+  agree        chosen action is the F-mean winner (a tie in F counts as agreement
+               for every tied action)
+  regret       F-mean(chosen) - min F-mean, on the scale of J
+  conf_*/contra_*  chosen beats / is beaten by another action on F, by the F
+               pooled band (|F| >= 2) or by Welch with Bonferroni (|F| >= 2);
+               undefined (blank) when |F| = 1
+Also reported: the uniform-random agreement, i.e. the expected agreement of a
+choice made uniformly at random among the m actions, scored the same way.
+It is a reference line, not a model of what an unresolved comparison does.
 
 Read-only. Writes CSVs only under --out-dir.
 """
-import argparse, collections, csv, itertools, json, math, os, random, sys
+import argparse, collections, csv, itertools, json, math, os, random, sys, glob
 
 ALPHA = 0.05
+GAP_QS = (0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8)
 
-# ---------- small numerics (no scipy) ----------
+# ---------- numerics (standard library only) ----------
 def _betacf(a, b, x):
     MAXIT, EPS, FPMIN = 300, 3e-14, 1e-300
     qab, qap, qam = a + b, a + 1.0, a - 1.0
@@ -74,25 +101,28 @@ def _betacf(a, b, x):
 def betainc(a, b, x):
     if x <= 0: return 0.0
     if x >= 1: return 1.0
-    lb = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1 - x)
+    lb = (math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
+          + a * math.log(x) + b * math.log(1 - x))
     if x < (a + 1) / (a + b + 2):
         return math.exp(lb) * _betacf(a, b, x) / a
     return 1.0 - math.exp(lb) * _betacf(b, a, 1 - x) / b
 
-def t_sf2(t, df):            # two-sided p-value
+def t_sf2(t, df):
+    """Two-sided p-value of Student t with df degrees of freedom."""
     if df <= 0 or math.isnan(t): return float("nan")
     return betainc(df / 2.0, 0.5, df / (df + t * t))
 
-def t_quantile(p, df):       # upper quantile: P(T > q) = 1 - p
-    lo, hi = 0.0, 1e3
+def t_quantile(p, df):
+    """q with P(T <= q) = p, for p > 0.5."""
+    lo, hi = 0.0, 1e4
     target = 2 * (1 - p)
-    for _ in range(200):
+    for _ in range(300):
         mid = (lo + hi) / 2
         if t_sf2(mid, df) > target: lo = mid
         else: hi = mid
     return (lo + hi) / 2
 
-def quantile(xs, p):         # same convention as the analysis scripts (linear)
+def quantile(xs, p):
     xs = sorted(xs)
     if not xs: return float("nan")
     k = (len(xs) - 1) * p; f = math.floor(k); c = min(f + 1, len(xs) - 1)
@@ -104,16 +134,17 @@ def var(xs):
     m = mean(xs); return sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
 
 def welch_p(x, y):
+    """Two-sided Welch p. Zero combined variance: 0 if the means differ, else 1."""
     vx, vy = var(x) / len(x), var(y) / len(y)
-    se = math.sqrt(vx + vy)
-    if se == 0: return 0.0 if mean(x) != mean(y) else 1.0
-    t = (mean(x) - mean(y)) / se
-    df = (vx + vy) ** 2 / ((vx ** 2) / (len(x) - 1) + (vy ** 2) / (len(y) - 1)) if vx + vy > 0 else 1
+    if vx + vy == 0:
+        return 0.0 if mean(x) != mean(y) else 1.0
+    t = (mean(x) - mean(y)) / math.sqrt(vx + vy)
+    df = (vx + vy) ** 2 / ((vx ** 2) / (len(x) - 1) + (vy ** 2) / (len(y) - 1))
     return t_sf2(t, df)
 
-def holm_all_reject(ps):
+def holm_all_reject(ps, alpha=ALPHA):
     ps = sorted(ps); m = len(ps)
-    return all(p <= ALPHA / (m - i) for i, p in enumerate(ps))
+    return all(p <= alpha / (m - i) for i, p in enumerate(ps))
 
 # ---------- data ----------
 def load(root, exclude):
@@ -129,7 +160,7 @@ def load(root, exclude):
             if r.get("branch") in exclude:
                 continue
             cells[key][r["action"]][rep] = y
-            mech[key] = r.get("fault_type") or "all"
+            mech[key] = r.get("fault_type") or r.get("mechanism") or "all"
     return cells, mech
 
 def exclusions(root):
@@ -141,7 +172,6 @@ def exclusions(root):
     return set(items if isinstance(items, list) else []), True
 
 def split_cells(root):
-    import glob
     by = collections.defaultdict(set)
     for p in glob.glob(os.path.join(root, "*-a*", "anchor.json")):
         parts = os.path.basename(os.path.dirname(p)).split("-")
@@ -153,53 +183,88 @@ def split_cells(root):
             continue
     return {k for k, v in by.items() if len(v) != 1}
 
-# ---------- procedures ----------
-def ranked(means):
-    o = sorted(means.items(), key=lambda kv: (kv[1], kv[0]))
-    return o[0][0], o[1][1] - o[0][1]
+# ---------- verdicts: E only ----------
+def _ordered(scores):
+    return sorted(scores.items(), key=lambda kv: (kv[1], kv[0]))
 
-def within_diffs(group):
-    return [abs(a - b) for a, b in itertools.combinations(group, 2)]
+def within_diffs(g):
+    return [abs(a - b) for a, b in itertools.combinations(g, 2)]
 
-def evaluate_E(E, bands, gap_thresholds):
-    """E: {action: [values]}. Returns {procedure: chosen action or None}."""
-    acts = sorted(E)
-    means = {a: mean(E[a]) for a in acts}
-    best, gap = ranked(means)
-    runner = sorted(acts, key=lambda a: (means[a], a))[1]
-    out = {"single": ranked({a: E[a][0] for a in acts})[0], "mean": best}
-    for q, thr in gap_thresholds.items():
-        out[f"gap@{q:.2f}"] = best if gap > thr else None
-    out["pooled"] = best if gap > bands["pooled"] else None
-    out["action"] = best if gap > bands["per_action"][best] else None
-    out["pair"] = best if gap > bands["pair"](best, runner) else None
-    k = len(E[best])
-    if k >= 2:
-        ps = [welch_p(E[best], E[a]) for a in acts if a != best]
-        others_worse = all(means[a] > means[best] for a in acts if a != best)
-        out["welch"] = best if (others_worse and holm_all_reject(ps)) else None
-        m = len(acts); df = m * (k - 1)
-        s2 = sum(var(E[a]) for a in acts) / m
-        crit = t_quantile(1 - ALPHA / (m - 1), df) * math.sqrt(2 * s2 / k)
-        out["mcb"] = best if all(means[a] - means[best] > crit for a in acts if a != best) else None
-    else:
-        out["welch"] = out["mcb"] = "n/a"
-    return out, gap
+def verdicts(E_by_cell):
+    """E_by_cell: {cell: {action: [E values]}} for ONE matrix and ONE partition.
+    Returns {cell: (verdict dict, gap, flags)}. Nothing outside E enters here."""
+    per_action = collections.defaultdict(list); pooled = []
+    for acts in E_by_cell.values():
+        for a, g in acts.items():
+            d = within_diffs(g); per_action[a] += d; pooled += d
+    INF = float("inf")
+    band_pooled = quantile(pooled, 0.95) if pooled else INF
+    band_action = {a: quantile(d, 0.95) for a, d in per_action.items() if d}
+    def band_pair(a, b):
+        d = per_action.get(a, []) + per_action.get(b, [])
+        return quantile(d, 0.95) if d else INF
+    gaps = {}
+    for cell, acts in E_by_cell.items():
+        o = _ordered({a: mean(g) for a, g in acts.items()})
+        gaps[cell] = o[1][1] - o[0][1]
+    gthr = {q: quantile(list(gaps.values()), q) for q in GAP_QS}
+    out = {}
+    for cell, E in E_by_cell.items():
+        acts = sorted(E)
+        means = {a: mean(E[a]) for a in acts}
+        o = _ordered(means)
+        best, gap = o[0][0], gaps[cell]
+        runner = o[1][0]
+        tie_mean = gap == 0
+        first = _ordered({a: E[a][0] for a in acts})
+        tie_single = first[0][1] == first[1][1]
+        v = {"single": first[0][0], "mean": best}
+        decl = (lambda ok: best if (ok and not tie_mean) else None)
+        for q, thr in gthr.items():
+            v[f"gap@{q:.2f}"] = decl(gap > thr)
+        v["pooled"] = decl(gap > band_pooled)
+        v["action"] = decl(gap > band_action.get(best, INF))
+        v["pair"] = decl(gap > band_pair(best, runner))
+        k = len(E[best]); zero_var = False
+        if k >= 2:
+            others = [a for a in acts if a != best]
+            zero_var = any(var(E[a]) == 0 for a in acts)
+            ps = [welch_p(E[best], E[a]) for a in others]
+            strictly = all(means[a] > means[best] for a in others)
+            w = strictly and holm_all_reject(ps)
+            m = len(acts); df = m * (k - 1)
+            s2 = sum(var(E[a]) for a in acts) / m
+            crit = t_quantile(1 - ALPHA / (m - 1), df) * math.sqrt(2 * s2 / k)
+            mc = all(means[a] - means[best] > crit for a in others)
+            v["welch"] = best if w else None
+            v["mcb"] = best if mc else None
+            v["welch_c"] = best if (w and not zero_var) else None
+            v["mcb_c"] = best if (mc and not zero_var) else None
+        flags = {"tie_mean": int(tie_mean), "tie_single": int(tie_single),
+                 "zero_var": int(zero_var)}
+        out[cell] = (v, gap, flags)
+    return out
 
-def reference(F, chosen, band_F):
+# ---------- reference: F only, after the verdict is fixed ----------
+def reference(F, chosen):
     acts = sorted(F); means = {a: mean(F[a]) for a in acts}
-    ref_best = min(acts, key=lambda a: (means[a], a))
-    res = {"agree": int(chosen == ref_best), "regret": means[chosen] - means[ref_best]}
+    lo = min(means.values())
+    res = {"agree": int(means[chosen] == lo), "regret": means[chosen] - lo,
+           "uniform_agree": sum(1 for a in acts if means[a] == lo) / len(acts)}
     others = [a for a in acts if a != chosen]
-    res["conf_band"] = int(all(means[a] - means[chosen] > band_F for a in others))
-    res["contra_band"] = int(any(means[chosen] - means[a] > band_F for a in others))
-    if len(F[chosen]) >= 2:
+    kF = len(F[chosen])
+    if kF >= 2:
+        fd = [x for a in acts for x in within_diffs(F[a])]
+        bandF = quantile(fd, 0.95)
+        res["conf_band"] = int(all(means[a] - means[chosen] > bandF for a in others))
+        res["contra_band"] = int(any(means[chosen] - means[a] > bandF for a in others))
         better = [a for a in others if means[a] < means[chosen]]
-        worse = [a for a in others if means[a] > means[chosen]]
-        res["conf_test"] = int(not better and holm_all_reject([welch_p(F[chosen], F[a]) for a in others]))
-        res["contra_test"] = int(any(welch_p(F[chosen], F[a]) <= ALPHA / len(others) for a in better))
+        res["conf_test"] = int(not better and
+                               holm_all_reject([welch_p(F[chosen], F[a]) for a in others]))
+        res["contra_test"] = int(any(welch_p(F[chosen], F[a]) <= ALPHA / len(others)
+                                     for a in better))
     else:
-        res["conf_test"] = res["contra_test"] = None
+        res.update(conf_band=None, contra_band=None, conf_test=None, contra_test=None)
     return res
 
 # ---------- driver ----------
@@ -208,11 +273,10 @@ def partitions(n_use, ke, kr):
     for E in itertools.combinations(idx, ke):
         rest = [i for i in idx if i not in E]
         for F in itertools.combinations(rest, kr):
-            if len(E) + len(F) != n_use: continue
             out.append((E, F))
     return out
 
-def run_matrix(root, ke, kr, strict, gap_qs):
+def run_matrix(root, ke, kr, strict):
     name = os.path.basename(root.rstrip("/"))
     excl, have_excl = exclusions(root) if strict else (set(), False)
     cells, mech = load(root, excl)
@@ -224,67 +288,71 @@ def run_matrix(root, ke, kr, strict, gap_qs):
         if any(len(v) < n_use for v in acts.values()): skipped += 1; continue
         usable[key] = {a: [v[r] for r in sorted(v)[:n_use]] for a, v in acts.items()}
     parts = partitions(n_use, ke, kr)
-    units = []   # one row per (cell, partition)
+    units = []
     for pi, (Ei, Fi) in enumerate(parts):
-        Es = {key: {a: [vals[i] for i in Ei] for a, vals in acts.items()} for key, acts in usable.items()}
-        Fs = {key: {a: [vals[i] for i in Fi] for a, vals in acts.items()} for key, acts in usable.items()}
-        # bands from E only, pooled over the matrix
-        per_action = collections.defaultdict(list); pooled = []
-        for acts in Es.values():
-            for a, g in acts.items():
-                d = within_diffs(g); per_action[a] += d; pooled += d
-        pa = {a: quantile(d, 0.95) for a, d in per_action.items()}
-        bands = {"pooled": quantile(pooled, 0.95) if pooled else float("inf"),
-                 "per_action": {a: (v if not math.isnan(v) else float("inf")) for a, v in pa.items()},
-                 "pair": (lambda a, b: quantile(per_action[a] + per_action[b], 0.95)
-                          if per_action[a] + per_action[b] else float("inf"))}
-        # F band from F only
-        fd = [x for acts in Fs.values() for g in acts.values() for x in within_diffs(g)]
-        band_F = quantile(fd, 0.95) if fd else 0.0
-        gaps = [ranked({a: mean(g) for a, g in acts.items()})[1] for acts in Es.values()]
-        gthr = {q: quantile(gaps, q) for q in gap_qs}
-        for key in usable:
-            verdicts, gap = evaluate_E(Es[key], bands, gthr)
-            for proc, chosen in verdicts.items():
-                if chosen == "n/a": continue
-                row = {"matrix": name, "cell": key, "partition": pi, "proc": proc,
-                       "mech": mech.get(key, "all"), "gap": gap,
-                       "pooled_resolved": int(verdicts["pooled"] is not None),
-                       "declared": int(chosen is not None)}
+        assert not set(Ei) & set(Fi)
+        Es = {c: {a: [vals[i] for i in Ei] for a, vals in acts.items()} for c, acts in usable.items()}
+        Fs = {c: {a: [vals[i] for i in Fi] for a, vals in acts.items()} for c, acts in usable.items()}
+        V = verdicts(Es)
+        for cell, (v, gap, flags) in V.items():
+            pooled_res = int(v["pooled"] is not None)
+            for proc, chosen in v.items():
+                row = {"matrix": name, "cell": cell, "dp": (name, cell[0]),
+                       "partition": pi, "proc": proc, "mech": mech.get(cell, "all"),
+                       "gap": gap, "pooled_resolved": pooled_res,
+                       "declared": int(chosen is not None), "chosen": chosen, **flags}
                 if chosen is not None:
-                    row.update(reference(Fs[key], chosen, band_F))
+                    row.update(reference(Fs[cell], chosen))
                 units.append(row)
-    info = {"matrix": name, "cells_used": len(usable), "cells_skipped": skipped,
+    dps = {u["dp"] for u in units}
+    info = {"matrix": name, "anchors_used": len(usable), "anchors_skipped": skipped,
             "split_cells_dropped": len(splits), "prefix_exclusions_file": have_excl,
-            "partitions_per_cell": len(parts), "k_eval": ke, "k_ref": kr}
+            "design_points": len(dps), "partitions_per_anchor": len(parts),
+            "k_eval": ke, "k_ref": kr,
+            "ties_mean": sum(u["tie_mean"] for u in units if u["proc"] == "mean"),
+            "ties_single": sum(u["tie_single"] for u in units if u["proc"] == "single"),
+            "zero_variance_units": sum(u["zero_var"] for u in units if u["proc"] == "mean")}
     return units, info
 
-def summarise(units, group_keys, rng, boot):
-    """Per-cell averaging, then cluster bootstrap over cells."""
+METRICS = ["agree", "regret", "uniform_agree", "conf_band", "contra_band",
+           "conf_test", "contra_test"]
+
+def summarise(units, group_keys, rng, boot, cluster):
     groups = collections.defaultdict(list)
     for u in units: groups[tuple(u[k] for k in group_keys)].append(u)
     rows = []
-    metrics = ["agree", "regret", "conf_band", "contra_band", "conf_test", "contra_test"]
     for g, us in sorted(groups.items(), key=lambda kv: str(kv[0])):
         by_cell = collections.defaultdict(list)
         for u in us: by_cell[(u["matrix"], u["cell"])].append(u)
-        cells = list(by_cell)
-        def stat(sample):
-            n = sum(len(by_cell[c]) for c in sample)
-            dec = [u for c in sample for u in by_cell[c] if u["declared"]]
+        # clusters, stratified by matrix
+        clusters = collections.defaultdict(list)
+        for (m, c) in by_cell:
+            cid = (m, c) if cluster == "anchor" else (m, c[0])
+            clusters[cid].append((m, c))
+        strata = collections.defaultdict(list)
+        for cid in clusters: strata[cid[0]].append(cid)
+        degenerate = cluster == "design-point" and any(len(v) < 2 for v in strata.values())
+        def stat(cells):
+            n = sum(len(by_cell[c]) for c in cells)
+            dec = [u for c in cells for u in by_cell[c] if u["declared"]]
             out = {"coverage": len(dec) / n if n else float("nan")}
-            for m in metrics:
+            for m in METRICS:
                 vals = [u[m] for u in dec if u.get(m) is not None]
                 out[m] = mean(vals) if vals else float("nan")
             return out
-        point = stat(cells)
+        point = stat(list(by_cell))
         bs = collections.defaultdict(list)
-        for _ in range(boot):
-            s = stat([rng.choice(cells) for _ in cells])
-            for k, v in s.items():
-                if not math.isnan(v): bs[k].append(v)
-        row = dict(zip(group_keys, g)); row["cells"] = len(cells)
-        row["units"] = len(us); row["declared_units"] = sum(u["declared"] for u in us)
+        if not degenerate:
+            for _ in range(boot):
+                cells = []
+                for cids in strata.values():
+                    for _ in cids:
+                        cells += clusters[rng.choice(cids)]
+                for k, v in stat(cells).items():
+                    if not math.isnan(v): bs[k].append(v)
+        row = dict(zip(group_keys, g))
+        row.update(anchors=len(by_cell), clusters=len(clusters), cluster=cluster,
+                   units=len(us), declared_units=sum(u["declared"] for u in us))
         for k, v in point.items():
             row[k] = v
             row[k + "_lo"] = quantile(bs[k], 0.025) if bs[k] else float("nan")
@@ -294,7 +362,7 @@ def summarise(units, group_keys, rng, boot):
 
 def write(path, rows):
     if not rows: return
-    keys = list(rows[0])
+    keys = []
     for r in rows:
         for k in r:
             if k not in keys: keys.append(k)
@@ -304,60 +372,66 @@ def write(path, rows):
             w.writerow({k: (f"{v:.4f}" if isinstance(v, float) else v) for k, v in r.items()})
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("roots", nargs="+")
     ap.add_argument("--k-eval", type=int, required=True)
     ap.add_argument("--k-ref", type=int, required=True)
     ap.add_argument("--strict-prefix", action="store_true",
-                    help="drop prefix-split cells (anchor.json) and branches in prefix_exclusions.json")
+                    help="drop prefix-split anchors (anchor.json) and branches in prefix_exclusions.json")
+    ap.add_argument("--cluster", choices=("anchor", "design-point"), default="anchor")
     ap.add_argument("--out-dir", default="data/derived/gate1")
     ap.add_argument("--tag", default="")
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=20261212)
     a = ap.parse_args()
     rng = random.Random(a.seed)
-    gap_qs = [0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]
     units, infos = [], []
     for root in a.roots:
-        u, info = run_matrix(root, a.k_eval, a.k_ref, a.strict_prefix, gap_qs)
-        units += u; infos.append(info)
-        print(json.dumps(info))
+        u, info = run_matrix(root, a.k_eval, a.k_ref, a.strict_prefix)
+        units += u; infos.append(info); print(json.dumps(info))
     if not units:
-        sys.exit("no usable cells: every cell lacks k_eval + k_ref repeats per action")
+        sys.exit("no usable anchors: every anchor lacks k_eval + k_ref repeats per action")
     os.makedirs(a.out_dir, exist_ok=True)
-    tag = a.tag or f"e{a.k_eval}r{a.k_ref}" + ("-strict" if a.strict_prefix else "")
-    # 1. procedures overall and per matrix
-    main_rows = summarise(units, ["matrix", "proc"], rng, a.boot)
-    all_rows = summarise([dict(u, matrix="ALL") for u in units], ["matrix", "proc"], rng, a.boot)
-    write(os.path.join(a.out_dir, f"EVALUATION_BASELINES_{tag}.csv"), all_rows + main_rows)
-    # 2. strata: mechanism and gap tercile (tercile of the E gap within each matrix)
-    by_m = collections.defaultdict(list)
-    for u in units:
-        if u["proc"] == "mean": by_m[u["matrix"]].append(u["gap"])
-    terc = {m: (quantile(g, 1 / 3), quantile(g, 2 / 3)) for m, g in by_m.items()}
+    tag = a.tag or (f"e{a.k_eval}r{a.k_ref}" + ("-strict" if a.strict_prefix else "")
+                    + ("-dp" if a.cluster == "design-point" else ""))
+    allu = [dict(u, matrix="ALL") for u in units]
+    base = summarise(allu, ["matrix", "proc"], rng, a.boot, a.cluster) + \
+           summarise(units, ["matrix", "proc"], rng, a.boot, a.cluster)
+    write(os.path.join(a.out_dir, f"EVALUATION_BASELINES_{tag}.csv"), base)
+    terc = {}
+    for m in {u["matrix"] for u in units}:
+        g = [u["gap"] for u in units if u["matrix"] == m and u["proc"] == "mean"]
+        terc[m] = (quantile(g, 1 / 3), quantile(g, 2 / 3))
     for u in units:
         lo, hi = terc[u["matrix"]]
         u["gap_tercile"] = "low" if u["gap"] <= lo else ("mid" if u["gap"] <= hi else "high")
-    strata = summarise(units, ["matrix", "proc", "mech"], rng, a.boot // 4) + \
-             summarise(units, ["matrix", "proc", "gap_tercile"], rng, a.boot // 4)
-    # 3. does the historical criterion predict stability? forced mean winner, split by pooled verdict
-    pr = [dict(u, pooled_split=("resolved" if u["pooled_resolved"] else "unresolved"))
-          for u in units if u["proc"] in ("mean", "single")]
-    pred = summarise(pr, ["matrix", "proc", "pooled_split"], rng, a.boot) + \
-           summarise([dict(u, matrix="ALL") for u in pr], ["matrix", "proc", "pooled_split"], rng, a.boot)
+        u["pooled_split"] = "resolved" if u["pooled_resolved"] else "unresolved"
+    pr = [u for u in units if u["proc"] in ("mean", "single")]
+    pred = summarise([dict(u, matrix="ALL") for u in pr], ["matrix", "proc", "pooled_split"],
+                     rng, a.boot, a.cluster) + \
+           summarise(pr, ["matrix", "proc", "pooled_split"], rng, a.boot, a.cluster)
+    strata = summarise(units, ["matrix", "proc", "mech"], rng, a.boot // 4, a.cluster) + \
+             summarise(units, ["matrix", "proc", "gap_tercile"], rng, a.boot // 4, a.cluster)
     write(os.path.join(a.out_dir, f"INDEPENDENT_REFERENCE_RESULTS_{tag}.csv"), pred + strata)
     write(os.path.join(a.out_dir, f"RUN_INFO_{tag}.csv"), infos)
-    # console summary
-    print(f"\n{'proc':<10} {'cover':>6} {'agree':>14} {'regret':>8} {'contra_b':>8} {'contra_t':>8} {'incl_b':>7}")
-    for r in all_rows:
-        inc = 1 - r["conf_band"] - r["contra_band"] if not math.isnan(r["conf_band"]) else float("nan")
-        print(f"{r['proc']:<10} {r['coverage']:>6.3f} {r['agree']:>6.3f} [{r['agree_lo']:.2f},{r['agree_hi']:.2f}]"
-              f" {r['regret']:>8.4f} {r['contra_band']:>8.3f} {r['contra_test']:>8.3f} {inc:>7.3f}")
-    print("\nforced winner, split by the historical pooled verdict on E:")
+
+    def f(r, k):
+        v = r.get(k, float("nan"))
+        return "  n/a " if isinstance(v, float) and math.isnan(v) else f"{v:6.3f}"
+    print(f"\nclusters for intervals: {a.cluster}, stratified by matrix")
+    print(f"{'proc':<10} {'cover':>6} {'agree':>6} {'[95% CI]':>14} {'regret':>8} {'unif':>6} {'contra_b':>8}")
+    for r in base:
+        if r["matrix"] != "ALL": continue
+        print(f"{r['proc']:<10} {f(r,'coverage')} {f(r,'agree')} [{f(r,'agree_lo')},{f(r,'agree_hi')}]"
+              f" {r['regret']:>8.4f} {f(r,'uniform_agree')} {f(r,'contra_band')}")
+    print("\nforced winner, split by the declared pooled verdict on E:")
     for r in pred:
         if r["matrix"] == "ALL":
-            print(f"  {r['proc']:<7} {r['pooled_split']:<11} units {r['units']:>6}  agree {r['agree']:.3f}"
-                  f" [{r['agree_lo']:.2f},{r['agree_hi']:.2f}]  regret {r['regret']:.4f}")
+            print(f"  {r['proc']:<7} {r['pooled_split']:<11} anchors {r['anchors']:>4} clusters {r['clusters']:>4}"
+                  f"  agree {r['agree']:.3f} [{f(r,'agree_lo')},{f(r,'agree_hi')}]"
+                  f"  regret {r['regret']:.4f} [{r['regret_lo']:.4f},{r['regret_hi']:.4f}]"
+                  f"  uniform {r['uniform_agree']:.3f}")
     print(f"\nwrote {a.out_dir}/*_{tag}.csv")
     return 0
 

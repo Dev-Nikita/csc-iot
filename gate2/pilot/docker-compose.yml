@@ -1,0 +1,53 @@
+# Gate 2 pilot: PostgreSQL 16 primary + two streaming standbys under Patroni,
+# one etcd, HAProxy routing writes to the leader. LAB VM ONLY (lab_guard.sh).
+# Image versions are pinned; record `docker compose images` in every manifest.
+name: pgpilot
+networks:
+  pilot: {}
+volumes:
+  pg1: {}
+  pg2: {}
+  pg3: {}
+  etcd: {}
+x-patroni: &patroni
+  build: ./patroni
+  image: pgpilot-patroni:16-3.3.2
+  networks: [pilot]
+  depends_on: [etcd]
+  stop_grace_period: 30s
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.15
+    command: >
+      etcd --name etcd --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://etcd:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://etcd:2380
+      --initial-cluster etcd=http://etcd:2380 --initial-cluster-state new
+    volumes: ["etcd:/etcd-data"]
+    networks: [pilot]
+  pg1:
+    <<: *patroni
+    hostname: pg1
+    environment: {PATRONI_NAME: pg1}
+    volumes: ["pg1:/var/lib/postgresql/data"]
+  pg2:
+    <<: *patroni
+    hostname: pg2
+    environment: {PATRONI_NAME: pg2}
+    volumes: ["pg2:/var/lib/postgresql/data"]
+  pg3:
+    <<: *patroni
+    hostname: pg3
+    environment: {PATRONI_NAME: pg3}
+    volumes: ["pg3:/var/lib/postgresql/data"]
+  haproxy:
+    image: haproxy:2.8.10
+    volumes: ["./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    networks: [pilot]
+    depends_on: [pg1, pg2, pg3]
+  client:
+    build: ./client
+    image: pgpilot-client:1
+    networks: [pilot]
+    volumes: ["./out:/out"]
+    entrypoint: ["sleep", "infinity"]

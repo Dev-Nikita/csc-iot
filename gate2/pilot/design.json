@@ -1,0 +1,24 @@
+{
+  "pilot": "gate2-pg-pilot-v1",
+  "frozen": false,
+  "note": "Frozen by a dated commit that sets frozen=true BEFORE the first branch runs. Changing anything below after that requires a new pilot id.",
+  "master_seed": 20261212,
+  "horizon_s": 90,
+  "fault_at_s": 20,
+  "decision_delay_s": 5,
+  "settle_s": 45,
+  "warmup_s": 60,
+  "repeats": 6,
+  "anchors_per_design_point": 2,
+  "mechanisms": {
+    "kill":      {"duration_s": null, "actions": ["WAIT", "RESTART", "FAILOVER"]},
+    "partition": {"duration_s": 30,   "actions": ["WAIT", "FAILOVER"]},
+    "hang":      {"duration_s": 30,   "actions": ["WAIT", "RESTART", "FAILOVER"]}
+  },
+  "rates_per_s": [10, 40],
+  "arms": ["verified", "reset"],
+  "objective": {
+    "formula": "J = unavailable_s / horizon_s + 0.5 * 1[acked_lost > 0] + 1.0 * 1[split_brain]",
+    "note": "Components are the primary outcomes and are analysed separately; J is a declared composite for the ranking analysis only."
+  }
+}

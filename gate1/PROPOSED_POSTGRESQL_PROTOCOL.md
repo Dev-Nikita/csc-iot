@@ -6,7 +6,7 @@ Where it runs: **a dedicated VM or lab host, never `cybernord-prod-1`.** Failove
 
 ## What it tests (and what it does not)
 
-Gate 1 found that the pooled band is a dispersion-scaled gap threshold whose verdicts coincide with Welch–Holm and MCB at matched coverage. The confirmatory stage therefore does **not** re-test "the Q95 band is a good procedure". It tests the three claims that are the paper's actual content:
+Gate 1 found that the pooled band is a dispersion-scaled gap threshold whose advantage over Welch–Holm and MCB is not demonstrated (similar coverage and out-of-sample winner agreement). Superseded by gate2/GATE2_PILOT_PROTOCOL.md for the pilot stage. The confirmatory stage therefore does **not** re-test "the Q95 band is a good procedure". It tests the three claims that are the paper's actual content:
 
 - **H1 (prevalence).** In an independent recovery system, a non-trivial share of action-level comparisons between recovery alternatives forked from one verified state is unresolved under the declared single-run criterion. Prespecified: report the share with a cluster bootstrap over anchors; no threshold on "non-trivial" is claimed in advance.
 - **H2 (predictive validity).** A forced winner chosen from an evaluation group replicates on a disjoint reference group markedly less often in cells the criterion leaves unresolved than in cells it resolves. Primary contrast: agreement(resolved) − agreement(unresolved), cluster bootstrap over anchors. Same contrast for Welch–Holm and MCB, reported side by side.

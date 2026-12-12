@@ -2,7 +2,7 @@
 
 Manuscript: *Comparisons Below the Noise: Resolvability Limits in the Evaluation of Automated Recovery and Diagnosis*. No primary testbed execution was run for this gate, CSC was not changed, no historical criterion or threshold was changed. Nothing was pushed, published or submitted.
 
-## 0. Data actually available for independent-reference validation
+## 0. Data actually available for out-of-sample winner agreement
 
 | Matrix | Status | Repeats per action | Usable split |
 |---|---|---|---|
@@ -31,7 +31,7 @@ So the only six-repeat records are `m2prime-903` (one scenario) and, with five r
 
 Build after the fixes: main 13 pp., supplement 12 pp., abstract 194 words, no undefined references, no overfull boxes; citation check 31/31 with all rows verified.
 
-## 2. Independent-reference validation (historical matrices)
+## 2. Out-of-sample winner agreement (historical matrices)
 
 Script: `analysis/independent_reference.py`. Verdicts are formed on an evaluation group E; they are scored on a disjoint reference group F; all bands are recomputed on E only; rates are averaged per cell and intervals are cluster-bootstrap over cells (partitions of one cell are never treated as independent). The repeat mean is not used as ground truth.
 
@@ -79,8 +79,8 @@ The historical-matrix finding is reproduced on the reported corpus. The pooled b
 Same data, same E, same budget for all procedures (`EVALUATION_BASELINES.csv`).
 
 1. The pooled band **is** an observed-gap threshold whose level is set by repeat dispersion; it lies on the gap-threshold curve by construction.
-2. At matched coverage its agreement with independent data equals that of Welch–Holm and of MCB (all 0.99–1.00 at 0.72–0.77 coverage). **No procedure is better; none is worse.**
-3. Forced winners are almost never *contradicted* on F; they are *not reproduced* (≈ coin-flip in unresolved cells). The failure mode of a single execution is an unsupported preference, not a confidently wrong one, and its cost in regret is small.
+2. At similar coverage its out-of-sample winner agreement is similar to that of Welch–Holm and of MCB (0.99–1.00 at 0.72–0.77 coverage). **An advantage of the band over these standard procedures is not demonstrated.** This is not a test of equivalence, and with two or three executions per action the variance estimates have few degrees of freedom.
+3. Forced winners are almost never *contradicted* on F; in unresolved cells they are often *not reproduced* (agreement 0.47–0.52 against 0.333 for a uniform choice among three actions; no chance model for near-tied pairs is claimed). The failure mode of a single execution is an unsupported preference, not a confidently wrong one, and its cost in regret is small.
 
 Separation of questions: (a) expected advantage — Welch/MCB on E; (b) single-execution repeatability — the pooled band; (c) practical importance — regret on F. On these data (a) and (b) select the same cells; (c) shows unresolved cells are low-stakes.
 
@@ -89,12 +89,12 @@ Separation of questions: (a) expected advantage — Welch/MCB on E; (b) single-e
 | Question | Answer from existing records |
 |---|---|
 | Does the pooled band carry information beyond the observed gap? | **No.** It is a gap threshold; its only content is a dispersion-derived scale. |
-| Does it improve independent preference validation over conventional methods? | **No.** Equal at matched coverage (historical matrices). |
+| Does it improve out-of-sample agreement over conventional methods? | **Not demonstrated.** Similar at similar coverage (historical matrices and reported corpus); no equivalence test. |
 | Is state-admissibility checking the dominant contribution? | **Not demonstrable here:** all 13 split cells were already unresolved; excluding them changes no ordering. |
 | Is the apparent benefit only conservative abstention? | **Yes, for the procedure.** Any of the procedures buys the same agreement by abstaining on the same cells. |
 | Are the data sufficient? | Partly. Six-repeat data exist only for one scenario; the reported corpus allows only E=1/F=2 or E=2/F=1 (host run pending). |
 
-What remains defensible: (i) the instrument — every recovery action forked from one state verified equivalent in its recorded projection, with abort and post-hoc guards; (ii) the measurement — about half of the action comparisons in this recovery benchmark are unresolved, and (new, historical data) a forced winner there replicates on disjoint executions at about chance, versus ≈1.0 where resolved, at small regret; (iii) robustness — the verdict does not depend on whether a dispersion band, Welch–Holm or MCB draws the line. The paper should present the band as a declared, conventional resolution rule, and state that conventional tests agree with it; it should **not** present it as a new inferential method.
+What remains defensible: (i) the instrument — every recovery action forked from one state verified equivalent in its recorded projection, with abort and post-hoc guards; (ii) the measurement — about half of the action comparisons in this recovery benchmark are unresolved, and (new, historical data) out-of-sample winner agreement there is 0.47–0.52 (uniform choice 0.333) against ≈0.99 where resolved, at small absolute held-out regret; (iii) robustness — Welch–Holm and MCB reach similar coverage and agreement, so the finding does not hinge on the band. The paper should present the band as a declared resolution rule and state that its advantage over standard procedures is not demonstrated; it should **not** present it as a new inferential method.
 
 ## 5. Prior art
 
