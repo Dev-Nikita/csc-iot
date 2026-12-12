@@ -21,7 +21,7 @@ So the only six-repeat records are `m2prime-903` (one scenario) and, with five r
 | Finite-grid CRC rule | Lemma added: symmetric oracle over the (n+1)-run grid; needs monotone [0,1] run losses, exchangeable runs, n ≥ 9 at δ=0.10; −∞ always feasible; standard CRC argument, no new theory | Supp. S3-E; main points to it |
 | CRC is not conditional on acting | Stated in main and supplement | main §IV, Supp. S3-E |
 | "No result rests on non-matching prefixes" | Replaced: no ordering changes, no reported rate moves > 0.008 except CSC transfer abstention 0.490 → 0.455 (CSC abstained at all 13 split anchors) | main §V-A; `STRICT_PREFIX_SENSITIVITY.csv` |
-| Action dispersion on strict-prefix d45 | **Host command below**; expected 561 pairs per action | TODO host |
+| Action dispersion on strict-prefix d45 | 561 pairs per action; Q95 0.01943/0.01942/0.01731; ratio 1.123; pooled/action/pair resolve 30/26/26 of 187 (disagree at 4) | Supp. Table S10, strict rows |
 | RCAEval A/B/C and the mean-vs-single-run sentence | The band is applied only to single-run contrasts (A); B and C use mean / suite scales | Supp. S11 |
 | Reciprocal rank called continuous | Now "graded"; lattice 1, 1/2, 1/3 … stated; at band 0.750 a single-run contrast resolves only rank 1 vs rank ≥ 5 | main, Supp. S11 |
 | Q95 of Bernoulli differences "saturates once any repeat disagrees" | Corrected: it is 1 once more than about 5 % of repeat pairs disagree | main, Supp. S11 |
@@ -54,6 +54,25 @@ Forced winner, split by the historical pooled verdict on E: **resolved 0.998, un
 **m2prime-903, E=3 / F=3, 30 cells, 600 cell-partitions:** pooled 0.905 coverage / 0.994 agreement; MCB 0.902 / 1.000; Welch 0.885 / 1.000; forced single 0.963. Unresolved cells: 57 cell-partitions (about three cells), forced-mean agreement 0.632 with CI [0.14, 1.00] — **underpowered, not evidence either way.**
 
 Stratification: `b5-matrix-v1` has one mechanism (D1), so mechanism strata are degenerate. By the observed E gap, forced winners agree 1.000 in the middle and top terciles and 0.63 in the bottom tercile; the pooled band covers 30 % of the bottom tercile at 0.984 agreement.
+
+## 2b. Reported corpus (host run, commit 0e680af)
+
+`b5-matrix-v2` + `d45-matrix-v1`, 890 anchors. Three repeats allow only |E|=2/|F|=1 (bands formed on E) or |E|=1/|F|=2 (no band can be formed on a single execution, so only the forced and gap rules apply — the `pooled 0.000 coverage` line of that run is this structural limit, not a result).
+
+| Procedure (E=2, F=1) | Coverage | Agreement [95 % CI] |
+|---|---|---|
+| one execution, forced | 1.000 | 0.747 [0.72, 0.77] |
+| E mean, forced | 1.000 | 0.758 [0.73, 0.78] |
+| pooled band | 0.518 | 0.986 [0.98, 0.99] |
+| action band | 0.515 | 0.986 |
+| pair band | 0.514 | 0.988 |
+| Welch, Holm | 0.467 | 0.985 |
+| MCB | 0.541 | 0.976 [0.97, 0.98] |
+| gap, top 50 % per matrix | 0.500 | 0.949 [0.94, 0.96] |
+
+Forced E-mean winner: **resolved 0.986 [0.98, 0.99], unresolved 0.515 [0.48, 0.55]**; one execution 0.986 vs 0.491 [0.45, 0.53]; regret in unresolved splits 0.0034. E=1/F=2: forced agreement 0.758; d45 strict prefix 0.620 [0.57, 0.68]. With |F|=1 the "contradicted (band)" column is degenerate (no band on one observation) and is not interpreted.
+
+The historical-matrix finding is reproduced on the reported corpus. The pooled band beats a fixed-quantile gap rule at matched coverage (0.986 vs 0.949) because it scales the threshold to each matrix's dispersion; Welch–Holm and MCB do the same and match it.
 
 ## 3. Strong baselines — what they show
 
@@ -90,9 +109,9 @@ The existing records support a narrower, defensible contribution (Section 4). Th
 | Dimension | Verdict | Why |
 |---|---|---|
 | Mathematical validity | **GO** | CRC finite-grid lemma written, F/Y separated, Bernoulli and RR statements corrected |
-| Experimental validity | **GO, two host checks open** | strict-prefix sensitivity measured; d45 strict action dispersion and host independent-reference run pending |
+| Experimental validity | **GO** | strict-prefix sensitivity measured; independent-reference result reproduced on the reported corpus |
 | Additional methodological value | **HOLD** | the band is not better than Welch–Holm / MCB; the advance is the instrument and the measurement, not the rule |
 | External validation | **HOLD** | no independent recovery system; RCAEval is diagnosis, not recovery |
-| Submission readiness | **Conditional GO** | ready to submit only with the claims positioned as in Section 4 and after the host run; the risk of an "insufficient advance" desk reject remains |
+| Submission readiness | **Conditional GO** | claims now positioned as in Section 4 in main and supplement; blocked only by a new archive release containing `analysis/independent_reference.py` (author approval needed); the risk of an "insufficient advance" desk reject remains |
 
 Scripts running is not the basis of any verdict above.

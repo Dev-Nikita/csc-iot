@@ -22,5 +22,7 @@ WIR A2,transfer block,0.137,0.137,0,evaluate.py --transfer-only-listed host run 
 PFR,transfer block,n/a,n/a,n/a,no no-action reference on the transfer block,not defined
 fallback failure rate,transfer block,TODO,TODO,TODO,not printed by evaluate.py tail -40,TODO
 sign test (structural vs executed),d45-matrix-v1,101 and 96 (5 flips),101 and 96 (5 flips),0,main text Section V-A (earlier run),measured earlier
-action-specific Q95 per action,d45-matrix-v1,"0.01886/0.01896/0.01667 (600 pairs each)",TODO (expect 561 pairs each),TODO,action_dispersion.py on /tmp/vd/d45-matrix-v1.jobs.csv,TODO host
-independent-reference validation,d45-matrix-v1,TODO,TODO,TODO,independent_reference.py --strict-prefix,TODO host
+action-specific Q95 per action,d45-matrix-v1,"0.01886/0.01896/0.01667 (600 pairs each)","0.01943/0.01942/0.01731 (561 pairs each)",max 0.0006,action_dispersion.py on strict jobs (host 0e680af),measured
+widest/narrowest action band,d45-matrix-v1,1.138,1.123,0.015,action_dispersion.py (host 0e680af),measured
+resolved pooled/action/pair,d45-matrix-v1,30/29/29,30/26/26,3,action_dispersion.py (host 0e680af),measured (criteria disagree at 4 of 187 vs 1 of 200)
+forced-winner agreement with held-out repeats (E=1/F=2),d45-matrix-v1,see host CSV e1r2,0.620 [0.57;0.68],n/a,independent_reference.py --strict-prefix (host 0e680af),measured
