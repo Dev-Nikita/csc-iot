@@ -1,0 +1,26 @@
+quantity,matrix,all_cells,strict_prefix,abs_change,source,status
+anchors,d45-matrix-v1,200,187,13,verify_decomposition.py host run 9e6fe89,measured
+eta_J band,d45-matrix-v1,0.018297,0.018480,0.000183,verify_decomposition.py host run 9e6fe89,measured
+resolved anchors,d45-matrix-v1,30,30,0,verify_decomposition.py host run 9e6fe89,measured
+unresolved anchors,d45-matrix-v1,170,157,13,verify_decomposition.py host run 9e6fe89,measured
+unresolved share,both reported matrices,0.490 (436/890),0.482 (423/877),0.008,verify_decomposition.py host run 9e6fe89,measured
+S differs from R (S inside R),both reported matrices,2 of 454,2 of 454,0,verify_decomposition.py host run 9e6fe89,measured (split cells hold no resolved anchor)
+S differs from R (S left out of R),both reported matrices,7 of 455,TODO,TODO,needs --strict-prefix variant,TODO
+uniform-random CRA floor,transfer block,0.673,0.660,0.013,verify_decomposition.py host run 9e6fe89,measured
+CRA_eta A1b no gate,transfer block,0.955,0.952,0.003,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+CRA_eta CSC / A1a / A2,transfer block,0.900,0.893,0.007,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+CRA_eta B1 / B2 / B5t,transfer block,0.890,0.882,0.008,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+method ordering,transfer block,A1b > CSC=A1a=A2 > B1=B2=B5t,unchanged,none,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+CSC acted anchors,transfer block,102,102,0,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+CSC abstention,transfer block,0.490,0.455,0.035,evaluate.py --transfer-only-listed host run 9e6fe89,measured (CSC abstained at all 13 split anchors)
+CRA given act CSC,transfer block,0.863,0.863,0,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+Reg_eta CSC,transfer block,0.0047,0.0051,0.0004,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+Reg_eta A1b,transfer block,0.0009,0.0010,0.0001,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+Reg_eta A2,transfer block,0.0055,0.0059,0.0004,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+WIR CSC,transfer block,0.154,0.154,0,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+WIR A2,transfer block,0.137,0.137,0,evaluate.py --transfer-only-listed host run 9e6fe89,measured
+PFR,transfer block,n/a,n/a,n/a,no no-action reference on the transfer block,not defined
+fallback failure rate,transfer block,TODO,TODO,TODO,not printed by evaluate.py tail -40,TODO
+sign test (structural vs executed),d45-matrix-v1,101 and 96 (5 flips),101 and 96 (5 flips),0,main text Section V-A (earlier run),measured earlier
+action-specific Q95 per action,d45-matrix-v1,"0.01886/0.01896/0.01667 (600 pairs each)",TODO (expect 561 pairs each),TODO,action_dispersion.py on /tmp/vd/d45-matrix-v1.jobs.csv,TODO host
+independent-reference validation,d45-matrix-v1,TODO,TODO,TODO,independent_reference.py --strict-prefix,TODO host

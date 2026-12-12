@@ -1,0 +1,98 @@
+# Scientific Advance Audit — Gate 1 (2026-12-12)
+
+Manuscript: *Comparisons Below the Noise: Resolvability Limits in the Evaluation of Automated Recovery and Diagnosis*. No primary testbed execution was run for this gate, CSC was not changed, no historical criterion or threshold was changed. Nothing was pushed, published or submitted.
+
+## 0. Data actually available for independent-reference validation
+
+| Matrix | Status | Repeats per action | Usable split |
+|---|---|---|---|
+| `b5-matrix-v2`, `d45-matrix-v1` (reported) | reported corpus, on the host only | 3 | E=1/F=2 or E=2/F=1 — **host run pending** |
+| `b5-matrix-v1` | J_obs valid; superseded only as a design basis for B5 (severity/workload aliasing); one mechanism (D1); 192 anchors | 5 | E=2/F=3, 10 partitions per cell |
+| `m2prime-903` | valid for replay dispersion and resolvability; one scenario; 30 anchors | 10 | E=3/F=3 from the first six, 20 partitions per cell |
+| `m2prime-901`, `m2prime-902` | **J_obs superseded, must not be reported** (protocol 0.7 entry) | 10 | not used |
+
+So the only six-repeat records are `m2prime-903` (one scenario) and, with five repeats, `b5-matrix-v1`. Both are historical; neither is the reported corpus. Every number below from them is labelled as such.
+
+## 1. Residual defects — closed
+
+| Defect | Resolution | Where |
+|---|---|---|
+| Continuous Y vs binary failure in the CRC loss | Loss now uses F = 1[Y > θ]; Y stays the continuous share in J_obs; matches `crc.py` `failed()` and `jobs.py` | main Eq. (7) |
+| Finite-grid CRC rule | Lemma added: symmetric oracle over the (n+1)-run grid; needs monotone [0,1] run losses, exchangeable runs, n ≥ 9 at δ=0.10; −∞ always feasible; standard CRC argument, no new theory | Supp. S3-E; main points to it |
+| CRC is not conditional on acting | Stated in main and supplement | main §IV, Supp. S3-E |
+| "No result rests on non-matching prefixes" | Replaced: no ordering changes, no reported rate moves > 0.008 except CSC transfer abstention 0.490 → 0.455 (CSC abstained at all 13 split anchors) | main §V-A; `STRICT_PREFIX_SENSITIVITY.csv` |
+| Action dispersion on strict-prefix d45 | **Host command below**; expected 561 pairs per action | TODO host |
+| RCAEval A/B/C and the mean-vs-single-run sentence | The band is applied only to single-run contrasts (A); B and C use mean / suite scales | Supp. S11 |
+| Reciprocal rank called continuous | Now "graded"; lattice 1, 1/2, 1/3 … stated; at band 0.750 a single-run contrast resolves only rank 1 vs rank ≥ 5 | main, Supp. S11 |
+| Q95 of Bernoulli differences "saturates once any repeat disagrees" | Corrected: it is 1 once more than about 5 % of repeat pairs disagree | main, Supp. S11 |
+| Absence of effect / seed / predictor impossibility / degeneracy | Narrowed (no detectable effect, not equivalence; "on these design points"; "none of our predictors"; "no headroom … CSC is worse") | main, supp. |
+| "No supported comparison" | Abstract and §V-C now say "unresolved" under the declared criterion | main |
+| Transfer regret, PFR, WIR, abstention under strict prefix | Regret 0.0047→0.0051 (CSC), 0.0009→0.0010 (A1b), 0.0055→0.0059 (A2); WIR unchanged; PFR undefined on the block; ordering unchanged; fallback failure rate not printed — TODO | `STRICT_PREFIX_SENSITIVITY.csv` |
+
+Build after the fixes: main 13 pp., supplement 12 pp., abstract 194 words, no undefined references, no overfull boxes; citation check 31/31 with all rows verified.
+
+## 2. Independent-reference validation (historical matrices)
+
+Script: `analysis/independent_reference.py`. Verdicts are formed on an evaluation group E; they are scored on a disjoint reference group F; all bands are recomputed on E only; rates are averaged per cell and intervals are cluster-bootstrap over cells (partitions of one cell are never treated as independent). The repeat mean is not used as ground truth.
+
+**b5-matrix-v1, E=2 / F=3, 192 cells, 1920 cell-partitions** (`gate1/local/*b5v1-e2r3.csv`):
+
+| Procedure | Coverage | Agreement with F (95 % CI) | Regret on F | Contradicted on F |
+|---|---|---|---|---|
+| single (one execution, forced) | 1.000 | 0.874 [0.84, 0.91] | 0.0006 | 0.000 (band) / 0.001 (test) |
+| mean of E (forced) | 1.000 | 0.877 [0.83, 0.91] | 0.0006 | 0.000 / 0.001 |
+| pooled band (historical) | 0.767 | 0.998 [≈1.00] | 0.0000 | 0 |
+| action-specific band | 0.765 | 0.999 | 0.0000 | 0 |
+| pair-specific band | 0.766 | 0.998 | 0.0000 | 0 |
+| Welch, Holm | 0.716 | 0.998 | 0.0000 | 0 |
+| MCB (Bonferroni approx.) | 0.773 | 0.993 [0.99, 1.00] | 0.0000 | 0 |
+| observed gap, top 80 % | 0.797 | 0.982 [0.97, 0.99] | 0.0001 | 0 |
+| observed gap, top 70 % | 0.698 | 1.000 | 0.0000 | 0 |
+
+Forced winner, split by the historical pooled verdict on E: **resolved 0.998, unresolved 0.478 [0.38, 0.58]** (single execution: 0.998 vs 0.469 [0.38, 0.55]); regret in unresolved cells 0.0026, about one seventh of the matrix band (0.019).
+
+**m2prime-903, E=3 / F=3, 30 cells, 600 cell-partitions:** pooled 0.905 coverage / 0.994 agreement; MCB 0.902 / 1.000; Welch 0.885 / 1.000; forced single 0.963. Unresolved cells: 57 cell-partitions (about three cells), forced-mean agreement 0.632 with CI [0.14, 1.00] — **underpowered, not evidence either way.**
+
+Stratification: `b5-matrix-v1` has one mechanism (D1), so mechanism strata are degenerate. By the observed E gap, forced winners agree 1.000 in the middle and top terciles and 0.63 in the bottom tercile; the pooled band covers 30 % of the bottom tercile at 0.984 agreement.
+
+## 3. Strong baselines — what they show
+
+Same data, same E, same budget for all procedures (`EVALUATION_BASELINES.csv`).
+
+1. The pooled band **is** an observed-gap threshold whose level is set by repeat dispersion; it lies on the gap-threshold curve by construction.
+2. At matched coverage its agreement with independent data equals that of Welch–Holm and of MCB (all 0.99–1.00 at 0.72–0.77 coverage). **No procedure is better; none is worse.**
+3. Forced winners are almost never *contradicted* on F; they are *not reproduced* (≈ coin-flip in unresolved cells). The failure mode of a single execution is an unsupported preference, not a confidently wrong one, and its cost in regret is small.
+
+Separation of questions: (a) expected advantage — Welch/MCB on E; (b) single-execution repeatability — the pooled band; (c) practical importance — regret on F. On these data (a) and (b) select the same cells; (c) shows unresolved cells are low-stakes.
+
+## 4. The actual scientific advance
+
+| Question | Answer from existing records |
+|---|---|
+| Does the pooled band carry information beyond the observed gap? | **No.** It is a gap threshold; its only content is a dispersion-derived scale. |
+| Does it improve independent preference validation over conventional methods? | **No.** Equal at matched coverage (historical matrices). |
+| Is state-admissibility checking the dominant contribution? | **Not demonstrable here:** all 13 split cells were already unresolved; excluding them changes no ordering. |
+| Is the apparent benefit only conservative abstention? | **Yes, for the procedure.** Any of the procedures buys the same agreement by abstaining on the same cells. |
+| Are the data sufficient? | Partly. Six-repeat data exist only for one scenario; the reported corpus allows only E=1/F=2 or E=2/F=1 (host run pending). |
+
+What remains defensible: (i) the instrument — every recovery action forked from one state verified equivalent in its recorded projection, with abort and post-hoc guards; (ii) the measurement — about half of the action comparisons in this recovery benchmark are unresolved, and (new, historical data) a forced winner there replicates on disjoint executions at about chance, versus ≈1.0 where resolved, at small regret; (iii) robustness — the verdict does not depend on whether a dispersion band, Welch–Holm or MCB draws the line. The paper should present the band as a declared, conventional resolution rule, and state that conventional tests agree with it; it should **not** present it as a new inferential method.
+
+## 5. Prior art
+
+See `NOVELTY_MATRIX.md`. Closest: rigorous benchmarking (Kalibera & Jones; Georges et al.), ranking and selection / indifference zone (Bechhofer; Kim & Nelson), MCB (Hsu), DBench, PILOT. New references there are unverified and carry no DOI.
+
+## 6. Next stage
+
+The existing records support a narrower, defensible contribution (Section 4). The PostgreSQL stage (`PROPOSED_POSTGRESQL_PROTOCOL.md`) is designed to test that contribution — prevalence (H1), predictive validity of resolved vs unresolved (H2), and whether admissibility checking changes verdicts (H3) — not to repeat the Q95 analysis. It is a proposal; it is not frozen and must not run on `cybernord-prod-1`.
+
+## 7. Verdicts
+
+| Dimension | Verdict | Why |
+|---|---|---|
+| Mathematical validity | **GO** | CRC finite-grid lemma written, F/Y separated, Bernoulli and RR statements corrected |
+| Experimental validity | **GO, two host checks open** | strict-prefix sensitivity measured; d45 strict action dispersion and host independent-reference run pending |
+| Additional methodological value | **HOLD** | the band is not better than Welch–Holm / MCB; the advance is the instrument and the measurement, not the rule |
+| External validation | **HOLD** | no independent recovery system; RCAEval is diagnosis, not recovery |
+| Submission readiness | **Conditional GO** | ready to submit only with the claims positioned as in Section 4 and after the host run; the risk of an "insufficient advance" desk reject remains |
+
+Scripts running is not the basis of any verdict above.
