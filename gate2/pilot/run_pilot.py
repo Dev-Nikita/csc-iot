@@ -19,7 +19,7 @@ its anchor's is aborted before the fault, re-attempted once from the same
 anchor, and excluded (and counted) if it differs again. That rule is fixed here,
 before any comparative result exists.
 """
-import argparse, csv, hashlib, json, os, random, socket, subprocess, sys, threading, time
+import argparse, csv, hashlib, json, os, random, re, socket, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = "pgpilot"
@@ -28,9 +28,17 @@ SEQ_BASE = 1_000_000
 ALPINE = "alpine:3.20.3"
 
 # ---------------- pure functions (unit-tested) ----------------
+# The production host's name and address are compared by SHA-256 so that the
+# public archive does not carry them.
+PROD_HOST_SHA = {"fc1ff587cd8364f2a185494b23c8cc7ffb4f5269dd9318f0d0d5964e68a42fb2"}
+PROD_ADDR_SHA = {"429ce069d60ce90311c65cd211baef7653504ad3d3469cf56dc6093cb97270c3"}
+
+def _sha(s): return hashlib.sha256(s.encode()).hexdigest()
+
 def guard_ok(hostname, addresses, marker_exists, analysis_tree_exists):
-    if hostname.startswith("cybernord-prod-"): return False, f"{hostname} is production"
-    if "178.105.160.221" in addresses: return False, "production address present"
+    if _sha(hostname) in PROD_HOST_SHA: return False, "this is the production host"
+    for tok in re.findall(r"[0-9a-fA-F:.]+", addresses):
+        if _sha(tok.split("/")[0]) in PROD_ADDR_SHA: return False, "production address present"
     if not marker_exists: return False, "/etc/csc-lab-vm is absent"
     if analysis_tree_exists: return False, "the analysis data tree is on this machine"
     return True, "ok"

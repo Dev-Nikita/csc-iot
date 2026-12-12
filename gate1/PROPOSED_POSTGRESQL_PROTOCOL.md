@@ -2,7 +2,7 @@
 
 Status: **proposal only.** Nothing here has been run. It is frozen only after the Gate 1 host results are in and the author approves it; the freeze is a dated commit of this file plus the analysis script, before the first execution.
 
-Where it runs: **a dedicated VM or lab host, never `cybernord-prod-1`.** Failover, process kills and `netem` are destructive by design.
+Where it runs: **a dedicated VM or lab host, never the production host.** Failover, process kills and `netem` are destructive by design.
 
 ## What it tests (and what it does not)
 

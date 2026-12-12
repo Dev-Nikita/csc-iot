@@ -13,8 +13,14 @@ DESIGN = json.load(open(os.path.join(P, "design.json")))
 
 class Guard(unittest.TestCase):
     def test_refuses_production(self):
-        self.assertFalse(rp.guard_ok("cybernord-prod-1", "", True, False)[0])
-        self.assertFalse(rp.guard_ok("lab", "inet 178.105.160.221/32", True, False)[0])
+        saved = rp.PROD_HOST_SHA, rp.PROD_ADDR_SHA
+        rp.PROD_HOST_SHA, rp.PROD_ADDR_SHA = {rp._sha("prod-test-1")}, {rp._sha("192.0.2.7")}
+        try:
+            self.assertFalse(rp.guard_ok("prod-test-1", "", True, False)[0])
+            self.assertFalse(rp.guard_ok("lab", "2: eth0 inet 192.0.2.7/32 scope global", True, False)[0])
+            self.assertTrue(rp.guard_ok("lab", "2: eth0 inet 192.0.2.8/32", True, False)[0])
+        finally:
+            rp.PROD_HOST_SHA, rp.PROD_ADDR_SHA = saved
         self.assertFalse(rp.guard_ok("lab", "", False, False)[0])
         self.assertFalse(rp.guard_ok("lab", "", True, True)[0])
         self.assertTrue(rp.guard_ok("csc-lab-1", "inet 10.0.0.5/24", True, False)[0])

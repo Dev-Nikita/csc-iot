@@ -102,7 +102,7 @@ See `NOVELTY_MATRIX.md`. Closest: rigorous benchmarking (Kalibera & Jones; Georg
 
 ## 6. Next stage
 
-The existing records support a narrower, defensible contribution (Section 4). The PostgreSQL stage (`PROPOSED_POSTGRESQL_PROTOCOL.md`) is designed to test that contribution — prevalence (H1), predictive validity of resolved vs unresolved (H2), and whether admissibility checking changes verdicts (H3) — not to repeat the Q95 analysis. It is a proposal; it is not frozen and must not run on `cybernord-prod-1`.
+The existing records support a narrower, defensible contribution (Section 4). The PostgreSQL stage (`PROPOSED_POSTGRESQL_PROTOCOL.md`) is designed to test that contribution — prevalence (H1), predictive validity of resolved vs unresolved (H2), and whether admissibility checking changes verdicts (H3) — not to repeat the Q95 analysis. It is a proposal; it is not frozen and must not run on the production host.
 
 ## 7. Verdicts
 

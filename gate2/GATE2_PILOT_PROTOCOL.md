@@ -2,7 +2,7 @@
 
 Status: **draft.** Frozen by a dated commit that sets `"frozen": true` in `pilot/design.json` and records this file's SHA-256, before the first pilot branch. `run_pilot.py` refuses an unfrozen design.
 
-Where: **a dedicated lab VM only** (4 vCPU, 8 GB RAM, Docker 24+ with compose v2, no production data, `/etc/csc-lab-vm` present). `lab_guard.sh` and `run_pilot.py` refuse `cybernord-prod-*`, its address, a machine without the marker, and any machine holding the analysis data tree.
+Where: **a dedicated lab VM only** (4 vCPU, 8 GB RAM, Docker 24+ with compose v2, no production data, `/etc/csc-lab-vm` present). `lab_guard.sh` and `run_pilot.py` refuse the production host (compared by hash), its address, a machine without the marker, and any machine holding the analysis data tree.
 
 ## Why this pilot, and what it is not
 

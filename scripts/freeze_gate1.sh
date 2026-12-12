@@ -24,7 +24,8 @@ OUT=gate1/GATE1_FREEZE.md
   echo '```'
 } > "$OUT"
 git add "$OUT"
-git -c user.name="Nikita Tarasov" -c user.email="7nikitan@gmail.com" commit -q -m "freeze Gate 1 at archive $DOI"
+: "${GIT_AUTHOR_EMAIL:?set GIT_AUTHOR_EMAIL to the address commits are made with}"
+git -c user.name="Nikita Tarasov" -c user.email="$GIT_AUTHOR_EMAIL" commit -q -m "freeze Gate 1 at archive $DOI"
 git tag -a gate1-frozen -m "Gate 1 frozen at $DOI"
 git log --oneline -1; git tag -n1 gate1-frozen
 echo "not pushed. To publish the freeze:  git push origin main && git push origin gate1-frozen"

@@ -1095,7 +1095,7 @@ in the direction that borrows credibility from an institution.
 **The name was spelled wrong, and the people themselves settled it.** This file
 recorded "Oksentiuk" from the official Ukrainian transliteration and flagged the
 spelling as unverified because Scopus refuses automated reading. The university's
-own e-mail address is `Vira.M.Oksentyuk@lpnu.ua`. The manuscript, the cover letter
+own e-mail address is `[address withheld from the archive]`. The manuscript, the cover letter
 and the biographies now follow the university. Remaining: confirm Scopus
 58178836600 publishes the same spelling, or the published paper will not attach
 to that profile.
