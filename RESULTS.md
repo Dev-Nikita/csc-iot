@@ -567,3 +567,15 @@ The paired percentile-bootstrap interval-exclusion rate is non-monotone: 42.13%,
 28.67%, 48.53% and 57.33% at n=2,3,4,5. It is therefore a small-sample diagnostic,
 not a replication power curve. Exact two-sided sign-flip tests reject none at
 0.05; their minimum attainable p-values are 0.5, 0.25, 0.125 and 0.0625.
+
+## 8. Recorded 2026-12-09 to 2026-12-13: release audits and Gate 1
+
+Every figure below was printed by the named script on the analysis host (commit in brackets) and is transcribed into the manuscript or supplement. Raw outputs: `data/derived/verify_decomposition.txt`, `data/derived/transfer_without_splits.txt`, `data/derived/gate1/`, and the `gate1-results/` directory of the v0.9 data package.
+
+**Quiescence ablation (campaign, `analysis/mode_comparison.py`).** Band ratio, ablated to reference arm, 1.031 with bootstrap interval [0.769, 1.317]; 19 cells resolved in both arms, 0 disagreements. No equivalence margin declared.
+
+**Split-cell sensitivity (`scripts/verify_decomposition.py`, `analysis/evaluate.py --transfer-only-listed`) [9e6fe89].** Transfer block, 200 → 187 anchors: uniform-random CRA floor 0.673 → 0.660; CRA_eta A1b 0.955 → 0.952, CSC/A1a/A2 0.900 → 0.893, B1/B2/B5t 0.890 → 0.882; CSC abstention 0.490 → 0.455 (it abstained at all 13 split anchors). Largest change in any other reported rate: 0.008 (unresolved share 0.490 → 0.482). Self-inclusion: S differs from R at 2 of 454 (S inside R) and 7 of 455 (S left out).
+
+**Per-action dispersion (`analysis/action_dispersion.py`).** Widest/narrowest per-action Q95: b5 1.095, d45 1.138, d45 strict-prefix 1.123 (561 pairs per action; Q95 0.01943 / 0.01942 / 0.01731; pooled 0.01848). Strict d45 resolved under pooled/action/pair: 30 / 26 / 26 of 187.
+
+**Out-of-sample winner agreement (`analysis/independent_reference.py`) [ed69f45, design-point bootstrap, 155 clusters, stratified by matrix].** Reported corpus, |E|=2, |F|=1: E-mean winner agrees with the held-out execution at 0.986 [0.979, 0.991] where the pooled band resolves and 0.515 [0.477, 0.554] where it does not; one execution 0.986 and 0.491 [0.456, 0.529]; strict prefix (877 anchors) 0.986 and 0.521 [0.482, 0.559]. Held-out regret 0.0002 [0.0001, 0.0003] resolved, 0.0034 [0.0028, 0.0041] unresolved. Uniform choice among three actions: 0.333. Coverage / agreement: one execution 1.000 / 0.747, E mean 1.000 / 0.758, pooled 0.518 / 0.986, action 0.515 / 0.986, pair 0.514 / 0.988, Welch–Holm 0.467 / 0.985, MCB 0.541 / 0.976, gap top 50 % 0.500 / 0.949, gap top 80 % 0.800 / 0.821. |E|=1, |F|=2: forced agreement 0.758 [0.734, 0.781]; d45 strict 0.620 [0.565, 0.674]. Historical matrix `b5-matrix-v1` (|E|=2, |F|=3): resolved 0.998, unresolved 0.478 [0.38, 0.58]; coverage / agreement one execution 1.000 / 0.874, E mean 1.000 / 0.877, pooled 0.767 / 0.998, action 0.765 / 0.999, pair 0.766 / 0.998, Welch–Holm 0.716 / 0.998, MCB 0.773 / 0.993, gap top 50 % 0.500 / 1.000, gap top 80 % 0.797 / 0.982.
