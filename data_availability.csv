@@ -21,6 +21,6 @@ C7,order_within_arm,sec:results-campaign,bdg2-forder-s42,order-within-forder.txt
 -,predictor_retrain,tab:prediction challenger column,b5-matrix-v2,NOT PUBLISHED,python3 -m intelligence.training.train --config experiments/configs/model.yaml,C,yes,no,supporting,unverified,L-REPRO-001
 -,spanning_holdout,tab:spanning,b5-matrix-v2,jobs.csv,python3 -I analysis/regime_holdout.py {root} {root}/jobs.csv --regime spanning,A,no,yes,supporting,unverified,
 -,run_inventory,tab:runs,all,run_inventory.csv,python3 -I analysis/make_run_inventory.py /tmp/table_runs_recheck.tex,A,no,yes,provenance,unverified,
--,scenario_design,tab:scenarios,all,scenarios.json,python3 -I scripts/gen_campaign_scenarios.py --out /dev/stdout,A,no,yes,provenance,unverified,
+-,scenario_design,tab:scenarios,all,scenarios.json,python3 -I scripts/gen_campaign_scenarios.py --raw {package} --out /dev/stdout,A,no,yes,provenance,unverified,
 -,accounting_audit,sec:results-audit,b5-matrix-v2;d45-matrix-v1;d6-pilot-v2,audit output,python3 -I analysis/audit_accounting.py {root},A,no,yes,central,unverified,
 C2,independent_reference,sup:s:indep and sec:results-vop text,b5-matrix-v2;d45-matrix-v1,data/derived/gate1/EVALUATION_BASELINES_e2r1.csv,python3 -I analysis/independent_reference.py {package}/b5-matrix-v2 {package}/d45-matrix-v1 --k-eval 2 --k-ref 1 --boot 1000 --out-dir data/derived/gate1,A,no,yes,central,unverified,script not in archive v0.8; needs a new release

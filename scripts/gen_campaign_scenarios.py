@@ -50,6 +50,13 @@ EXPECT = {
 
 
 def find_scenarios(root, matrix):
+    # The published package is flat by matrix name (<package>/<matrix>/); the
+    # analysis host nests one level deeper (data/raw/<stack>/<matrix>/). The
+    # clean-copy release audit found that this row had only ever been run
+    # against the host tree, so it could not recompute from the archive.
+    flat = pathlib.Path(root) / matrix / "scenarios.json"
+    if flat.is_file():
+        return flat
     hits = sorted(pathlib.Path(root).glob(f"*/{matrix}/scenarios.json"))
     hits = [h for h in hits if "_quarantine" not in str(h) and "_legacy" not in str(h)]
     if len(hits) != 1:
