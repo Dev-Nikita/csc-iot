@@ -1,0 +1,21 @@
+# Gate 1 — frozen
+
+Frozen 2026-12-13T11:36:55Z at commit 13e1d34d4dac1e6203bd299f6095e9abef8a7a59.
+Archive: 10.5281/zenodo.25151183 (version 0.9). Nothing under gate1/ or in the files below changes after this;
+later work goes to gate2/ and cites this freeze.
+
+```
+bb659baf3feafb9287d5985c1614f8dea098e66f8a897d3697b43d2485a7e6c9  gate1/NOVELTY_MATRIX.md
+3f558b87cd9273067258f40b84a4053f9d2c6651a1055fe7031c1ca128868e53  gate1/PROPOSED_POSTGRESQL_PROTOCOL.md
+42a08191fa5b3ab0eded570659287380e8e0df7a0691d16efcbfa050f4460add  gate1/SCIENTIFIC_ADVANCE_AUDIT.md
+e0734aaac7a19e9c5f791ef832de7ef911ecdda5ed8bbce6f2d2afd7ed87780e  gate1/V0.9_VERIFICATION.md
+0fdbe9c6d10fd67f9ab1c7bab244a0d3833247a563942e59e6e36b5cc5bb4579  gate1/CLAIM_EVIDENCE_MATRIX.csv
+ad5ca1b714e6dfba9503735c498e3e27639d6515040bfdba34ca1c3422c19090  gate1/EVALUATION_BASELINES.csv
+5f6cb38e518b2afc843c0c5309da206c09084d8ac0e59cca805b46726c6ac773  gate1/INDEPENDENT_REFERENCE_RESULTS.csv
+e7cc1ccdebae7c5f733761745dd1a13e088e9b3ef42b1b066d90b0773d7f7596  gate1/STRICT_PREFIX_SENSITIVITY.csv
+fe1ca7419db0417dee156694b75581326dae9b0956b8d16dea13b6ebfb804cb7  analysis/independent_reference.py
+97549197caa9eefc60af49eb99ade77a70d2b9b20b41a2d23918d5037060e1a6  tests/test_independent_reference.py
+82335db002e8877c4bc1ee2c84617505a893a11f42f30b018cc919e1a2ea06e7  scripts/verify_decomposition.py
+2e52e9ad1fb898a222c454bebc9fced305d884e76eea8556983f6c9b3b3873ab  analysis/action_dispersion.py
+8e7cdd4adc0a8fe0fcdd8ce08ea33260ccf0abb7742dbca23206935e5f3640c9  data_availability.csv
+```
