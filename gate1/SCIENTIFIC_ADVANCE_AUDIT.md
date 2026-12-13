@@ -70,7 +70,9 @@ Stratification: `b5-matrix-v1` has one mechanism (D1), so mechanism strata are d
 | MCB | 0.541 | 0.976 [0.97, 0.98] |
 | gap, top 50 % per matrix | 0.500 | 0.949 [0.94, 0.96] |
 
-Forced E-mean winner: **resolved 0.986 [0.98, 0.99], unresolved 0.515 [0.48, 0.55]**; one execution 0.986 vs 0.491 [0.45, 0.53]; regret in unresolved splits 0.0034. E=1/F=2: forced agreement 0.758; d45 strict prefix 0.620 [0.57, 0.68]. With |F|=1 the "contradicted (band)" column is degenerate (no band on one observation) and is not interpreted.
+Forced E-mean winner (design-point bootstrap, 155 clusters, stratified by matrix; commit ed69f45): **resolved 0.986 [0.979, 0.991], unresolved 0.515 [0.477, 0.554]**; one execution 0.986 vs 0.491 [0.456, 0.529]; held-out regret 0.0002 [0.0001, 0.0003] vs 0.0034 [0.0028, 0.0041]. Strict prefix (877 anchors): 0.986 vs 0.521 [0.482, 0.559]. Anchor-level intervals are slightly narrower (unresolved 0.515 [0.481, 0.550]). Zero-variance units 40 of 2670; conservative variants welch_c / mcb_c: coverage 0.454 / 0.527, agreement 0.984 / 0.976. Ties: 0 for the E mean, 3 for single executions.
+
+Correction recorded: before ed69f45 the pooled "ALL" rows keyed anchors and design points by the group label, so b5 and d45 cells sharing scenario/anchor ids were merged into one cluster and the matrix strata collapsed. Point estimates were unaffected; the intervals above replace the earlier ones. E=1/F=2: forced agreement 0.758; d45 strict prefix 0.620 [0.57, 0.68]. With |F|=1 the "contradicted (band)" column is degenerate (no band on one observation) and is not interpreted.
 
 The historical-matrix finding is reproduced on the reported corpus. The pooled band beats a fixed-quantile gap rule at matched coverage (0.986 vs 0.949) because it scales the threshold to each matrix's dispersion; Welch–Holm and MCB do the same and match it.
 

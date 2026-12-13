@@ -26,3 +26,5 @@ action-specific Q95 per action,d45-matrix-v1,"0.01886/0.01896/0.01667 (600 pairs
 widest/narrowest action band,d45-matrix-v1,1.138,1.123,0.015,action_dispersion.py (host 0e680af),measured
 resolved pooled/action/pair,d45-matrix-v1,30/29/29,30/26/26,3,action_dispersion.py (host 0e680af),measured (criteria disagree at 4 of 187 vs 1 of 200)
 forced-winner agreement with held-out repeats (E=1/F=2),d45-matrix-v1,see host CSV e1r2,0.620 [0.57;0.68],n/a,independent_reference.py --strict-prefix (host 0e680af),measured
+out-of-sample winner agreement E=2/F=1 resolved (design-point CI),b5+d45,0.986 [0.979;0.991],0.986 [0.980;0.992],0.000,independent_reference.py --strict-prefix --cluster design-point (host ed69f45),measured
+out-of-sample winner agreement E=2/F=1 unresolved (design-point CI),b5+d45,0.515 [0.477;0.554],0.521 [0.482;0.559],0.006,independent_reference.py --strict-prefix --cluster design-point (host ed69f45),measured
