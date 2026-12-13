@@ -119,5 +119,19 @@ class Bootstrap(unittest.TestCase):
             self.assertFalse(rows[0]["agree_lo"] != rows[0]["agree_lo"])  # not NaN
 
 
+class PooledRows(unittest.TestCase):
+    def test_two_matrices_with_the_same_ids_stay_apart(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = os.path.join(d, "ma"), os.path.join(d, "mb")
+            synthetic(a, n_scen=3, n_anch=4, seed=1); synthetic(b, n_scen=2, n_anch=4, seed=2)
+            ua, _ = ir.run_matrix(a, 2, 1, False); ub, _ = ir.run_matrix(b, 2, 1, False)
+            pooled = [dict(u, matrix="ALL") for u in ua + ub if u["proc"] == "mean"]
+            r_anchor = ir.summarise(pooled, ["matrix", "proc"], random.Random(1), 20, "anchor")[0]
+            r_dp = ir.summarise(pooled, ["matrix", "proc"], random.Random(1), 20, "design-point")[0]
+            self.assertEqual(r_anchor["anchors"], 12 + 8)
+            self.assertEqual(r_anchor["clusters"], 20)
+            self.assertEqual(r_dp["clusters"], 3 + 2)
+
+
 if __name__ == "__main__":
     unittest.main()

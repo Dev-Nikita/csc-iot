@@ -297,7 +297,7 @@ def run_matrix(root, ke, kr, strict):
         for cell, (v, gap, flags) in V.items():
             pooled_res = int(v["pooled"] is not None)
             for proc, chosen in v.items():
-                row = {"matrix": name, "cell": cell, "dp": (name, cell[0]),
+                row = {"matrix": name, "src": name, "cell": cell, "dp": (name, cell[0]),
                        "partition": pi, "proc": proc, "mech": mech.get(cell, "all"),
                        "gap": gap, "pooled_resolved": pooled_res,
                        "declared": int(chosen is not None), "chosen": chosen, **flags}
@@ -323,7 +323,11 @@ def summarise(units, group_keys, rng, boot, cluster):
     rows = []
     for g, us in sorted(groups.items(), key=lambda kv: str(kv[0])):
         by_cell = collections.defaultdict(list)
-        for u in us: by_cell[(u["matrix"], u["cell"])].append(u)
+        # Key by the SOURCE matrix, never by the group label: in the pooled
+        # "ALL" rows two matrices reuse the same scenario and anchor ids, and
+        # keying by the label merged d45's s01/a01 with b5's s01/a01 into one
+        # anchor and one cluster, and collapsed the matrix strata into one.
+        for u in us: by_cell[(u["src"], u["cell"])].append(u)
         # clusters, stratified by matrix
         clusters = collections.defaultdict(list)
         for (m, c) in by_cell:
