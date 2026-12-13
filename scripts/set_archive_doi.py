@@ -109,7 +109,6 @@ def main():
     bump_versions("paper/supplement.tex", OLD_VER, new_ver)
     edit("paper/submission-ready-keep/cover_letter.md", pairs + [
         (f"(version {OLD_VER})", f"(version {new_ver})")])
-    edit("paper/submission-ready-keep/email_to_editorial_office.md", pairs)
     edit("README.md", pairs + [
         (f"zenodo.org/records/{OLD_ID}", f"zenodo.org/records/{new_id}"),
         (f"(version {OLD_VER}, <https://", f"(version {new_ver}, <https://"),

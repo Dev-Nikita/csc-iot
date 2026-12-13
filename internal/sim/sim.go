@@ -6,7 +6,7 @@
 // routing tables and rate limiters are real mutable state and recovery actions
 // change that state, so downstream effects follow from the model's own dynamics
 // rather than from an assumed effect size. It is NOT yet the distributed
-// deployment described in ARCHITECTURE.md -- there is no NATS, no gRPC and no
+// deployment described in docs/ARCHITECTURE.md -- there is no NATS, no gRPC and no
 // kernel netem here, and runs produced by this core are labelled
 // impairment_mode = application_layer for exactly that reason.
 package sim

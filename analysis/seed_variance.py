@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Part D: does the central finding survive independent generation of the
-scenarios? Implements the C6 pass rule frozen in CLAIMS_CONTRACT.md before any
+scenarios? Implements the C6 pass rule frozen in docs/protocol/CLAIMS_CONTRACT.md before any
 of part D's numbers existed.
 
     python3 -I analysis/seed_variance.py <raw-root> --arm bdg2-d-k1-s42 ... \
@@ -132,7 +132,7 @@ def main():
     args = ap.parse_args()
 
     print("PART D: SEED VARIANCE")
-    print("C6 pass rule frozen in CLAIMS_CONTRACT.md before these numbers "
+    print("C6 pass rule frozen in docs/protocol/CLAIMS_CONTRACT.md before these numbers "
           "existed;")
     print("rule 2's operationalisation is fixed in this file's docstring.")
     print(f"unit of inference: design point x seed\n")
@@ -268,7 +268,7 @@ def main():
     else:
         print("  C6 INCONCLUSIVE: the arms disagree without either bound being")
         print("  met. Five seeds at twelve points is a feasibility sample. Per")
-        print("  CLAIMS_CONTRACT.md the response is to NARROW the claim --")
+        print("  docs/protocol/CLAIMS_CONTRACT.md the response is to NARROW the claim --")
         print("  report C6 as consistent with, not established by, and cut the")
         print("  generalisation in the abstract -- and NOT to add seeds until")
         print("  it clears.")

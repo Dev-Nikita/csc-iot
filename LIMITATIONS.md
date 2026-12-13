@@ -28,7 +28,7 @@ is identifiable.
   nothing, because there was no conclusion there.
 * **the headline does not move.** Unresolved share 73.6 % against the
   fixed-order arm's 72.2 % --- a difference of **1.4 points** against the 8-point
-  criterion frozen in `RANDOMISED_ORDER.md` --- with **0 disagreements** among the
+  criterion frozen in `docs/protocol/RANDOMISED_ORDER.md` --- with **0 disagreements** among the
   19 cells resolved in both arms, and a band ratio of 1.031 whose interval
   [0.769, 1.317] contains 1.
 
@@ -77,7 +77,7 @@ trends being nil makes a block-level drift large enough to matter **less likely,
 not excluded**, and is reported that way.
 
 *What would remove it:* a randomised or balanced action order inside each cell,
-fixed before the run. See `RANDOMISED_ORDER.md`, which specifies that matrix ---
+fixed before the run. See `docs/protocol/RANDOMISED_ORDER.md`, which specifies that matrix ---
 one arm, 1296 branches, about 7.3 hours --- and the criterion it is read against,
 written before it is run. It is **not** a change to the running campaign:
 changing the runner mid-campaign would split the campaign across two designs,
@@ -164,7 +164,7 @@ rewritten from the verified register. No blanket "fully reproducible" survives.
 
 The three published matrices draw their scenarios from one master seed. Part D
 answers it with five derived seeds over twelve design points, under the pass
-rule frozen in `CLAIMS_CONTRACT.md` C6 before its data existed. Five seeds is a
+rule frozen in `docs/protocol/CLAIMS_CONTRACT.md` C6 before its data existed. Five seeds is a
 feasibility sample; if the variance split is underpowered, C6 is reported as
 "consistent with, not established by" and the generalisation in the abstract is
 cut rather than the experiment extended.
@@ -176,7 +176,7 @@ cut rather than the experiment extended.
 13 of 200 cells of `d45-matrix-v1`; 5 of 72 in `bdg-b-s42`; 5 of 72 in
 `bdg2-f-s42` at group sizes [17, 1], all in the two D5 design points, all at
 anchors 14 or later, across two substrates and two repeat counts. Resolved by the
-policy in `PREFIX_EXCLUSION.md`, frozen before the affected matrix had an
+policy in `docs/protocol/PREFIX_EXCLUSION.md`, frozen before the affected matrix had an
 objective, with the exclusion decided on anchor hashes alone and its composition
 checked for concentration in one action.
 
@@ -280,7 +280,7 @@ are reported.
 
 *What would remove it:* a matrix whose cell order is randomised as well as its
 action order, which would spread each cell's hours-scale position at random.
-That is a further design change and is not in `RANDOMISED_ORDER.md`, which
+That is a further design change and is not in `docs/protocol/RANDOMISED_ORDER.md`, which
 addresses the within-cell order only. Noted as a known remaining limitation
 rather than silently folded in.
 

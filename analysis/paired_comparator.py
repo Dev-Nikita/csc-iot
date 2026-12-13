@@ -2,7 +2,7 @@
 """The second comparator: an exact permutation test inside each contrast cell,
 with Holm over the cell's three action pairs, reported beside the band.
 
-Implements STATISTICAL_COMPARATOR.md exactly. Standard library only.
+Implements docs/protocol/STATISTICAL_COMPARATOR.md exactly. Standard library only.
 
     python3 -I analysis/paired_comparator.py <matrix>/jobs.csv [--alpha 0.05]
     python3 -I analysis/paired_comparator.py <matrix>/jobs.csv --by-point
@@ -182,7 +182,7 @@ def main():
         print("")
 
     print("SECOND COMPARATOR: exact permutation test inside the cell, Holm over")
-    print("the cell's action pairs. Rules frozen in STATISTICAL_COMPARATOR.md.")
+    print("the cell's action pairs. Rules frozen in docs/protocol/STATISTICAL_COMPARATOR.md.")
     print(f"  cells {len(cells)}   family-wise alpha {args.alpha}   "
           f"pooled band {band:.6f} over {npairs} within-cell pairs")
     print("  The band and the test answer different questions and both are "

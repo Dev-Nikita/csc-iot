@@ -316,7 +316,7 @@ def main():
                 return 2
 
     # Branches a split cell cannot license, decided from anchor hashes alone
-    # under the policy frozen in PREFIX_EXCLUSION.md and recorded in the matrix
+    # under the policy frozen in docs/protocol/PREFIX_EXCLUSION.md and recorded in the matrix
     # before any J_obs existed. Applied HERE, once, because every band, table
     # and model result downstream reads jobs.csv: filtering in each analysis
     # separately is how two of them end up disagreeing about what ran.

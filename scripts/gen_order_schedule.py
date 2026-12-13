@@ -6,7 +6,7 @@ constrained reference set that randomisation inference must use.
         --anchors 2,8,14,20,26,30 --actions "NO_OP THROTTLE REROUTE" \
         --repeats 6 --out configs/order-bdg2-forder.json
 
-Implements RANDOMISED_ORDER.md. The draw is per (scenario, anchor) cell, from
+Implements docs/protocol/RANDOMISED_ORDER.md. The draw is per (scenario, anchor) cell, from
 
     order_seed(scenario, anchor) = int(sha256(
         f"csc-iot-BDG-order-{scenario}-{anchor}").hexdigest()[:8], 16)
@@ -116,7 +116,7 @@ def main():
 
     out = {
         "note": ("within-cell execution order for the randomised-order arm; "
-                 "see RANDOMISED_ORDER.md. Constrained: every action appears "
+                 "see docs/protocol/RANDOMISED_ORDER.md. Constrained: every action appears "
                  "in each third of a cell's positions."),
         "actions": actions, "anchors": anchors, "repeats": args.repeats,
         "scenarios_file": args.scenarios,

@@ -13,7 +13,7 @@
 #      the topology down. If R is void again, the chain stops here: comparing a
 #      void ablation is worse than not comparing.
 #   3. R's analysis pipeline, which is what produces jobs.csv.
-#   4. the three-mode comparison, under the rules frozen in MODE_COMPARISON.md.
+#   4. the three-mode comparison, under the rules frozen in docs/protocol/MODE_COMPARISON.md.
 #   5. part D, five arms at the derived seeds. Independent of 2-4, so a failure
 #      in the comparison does not cost the eighteen hours.
 #

@@ -17,15 +17,15 @@ rm -rf "$out"; mkdir -p "$out"
 
 for f in paper/main.tex paper/supplement.tex paper/references.bib \
          paper/main.pdf paper/supplement.pdf \
-         paper/submission-ready/cover_letter.md \
-         paper/submission-ready/cover_letter.docx \
+         paper/submission-ready/cover-letter/cover_letter.md \
+         paper/submission-ready/cover-letter/cover_letter.docx \
          paper/submission-ready/VERSION.txt \
          paper/check_abstract.py CITATION.cff; do
   [ -f "$f" ] || { echo "REFUSED: $f is missing" >&2; exit 1; }
   cp "$f" "$out/"
 done
-for f in AUDIT_2026-12-09.md FINAL_TDSC_DECISION.md NOVELTY_DECISION.md \
-         data_availability.csv data_availability_report.json; do
+for f in docs/history/AUDIT_2026-12-09.md docs/history/FINAL_TDSC_DECISION.md \
+         docs/history/NOVELTY_DECISION.md data_availability.csv; do
   [ -f "$f" ] && cp "$f" "$out/"
 done
 mkdir -p "$out/tables"

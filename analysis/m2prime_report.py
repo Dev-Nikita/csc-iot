@@ -342,7 +342,7 @@ def main():
         print(f"  throughput by audit_accounting.py, not on this hash.")
 
     # A split cell is a real defect and the matrix must not be scored as if it
-    # were not. It is not, however, a void matrix: PREFIX_EXCLUSION.md defines
+    # were not. It is not, however, a void matrix: docs/protocol/PREFIX_EXCLUSION.md defines
     # what a split cell licenses, and when that decision has been frozen into
     # the matrix the gate is satisfied by it rather than by pretending the split
     # is absent. `bdg2-f-s42` completed 1296 branches with zero refusals and
@@ -366,7 +366,7 @@ def main():
                 print("  The objective is computed without them; the cell-level "
                       "and A-prime readings")
                 print("  are reported beside the primary one, per "
-                      "PREFIX_EXCLUSION.md.")
+                      "docs/protocol/PREFIX_EXCLUSION.md.")
                 bad_prefix = False
             else:
                 print("", file=sys.stderr)
@@ -387,7 +387,7 @@ def main():
         print("  If this is the known D5 late-anchor split, freeze the "
               "exclusion with", file=sys.stderr)
         print("  analysis/prefix_exclusion.py --write and read "
-              "PREFIX_EXCLUSION.md first.", file=sys.stderr)
+              "docs/protocol/PREFIX_EXCLUSION.md first.", file=sys.stderr)
         for label, n, distinct, sizes in split_cells[:30]:
             print(f"    {label}: {n} branches, {distinct} states, "
                   f"group sizes {sizes}", file=sys.stderr)

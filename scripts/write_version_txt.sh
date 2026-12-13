@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 d=paper/submission-ready
-for f in main.pdf supplement.pdf cover_letter.docx; do
+for f in main.pdf supplement.pdf cover-letter/cover_letter.docx; do
   [ -f "$d/$f" ] || { echo "REFUSED: $d/$f is missing; build the folder first" >&2; exit 1; }
 done
 mp=$(pdfinfo "$d/main.pdf" | awk '/^Pages/{print $2}')
@@ -28,10 +28,10 @@ ver=$(grep -oE 'version: "[0-9.]+"' CITATION.cff | grep -oE '[0-9.]+')
   echo "supplement.pdf     $sp pages"
   echo "cover_letter.docx  archive $doi (version $ver)"
   echo
-  echo "Before uploading:  shasum -a 256 main.pdf supplement.pdf cover_letter.docx"
+  echo "Before uploading:  shasum -a 256 main.pdf supplement.pdf cover-letter/cover_letter.docx"
   echo "and compare with the three values below. Open page 1 and Table IV."
   echo "Any file whose hash is not listed here is stale."
   echo
-  ( cd "$d" && shasum -a 256 main.pdf supplement.pdf cover_letter.docx )
+  ( cd "$d" && shasum -a 256 main.pdf supplement.pdf cover-letter/cover_letter.docx )
 } > "$d/VERSION.txt"
 echo "wrote $d/VERSION.txt  (main $mp pages, supplement $sp pages, $doi v$ver)"

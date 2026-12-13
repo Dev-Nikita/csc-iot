@@ -19,26 +19,30 @@ if grep -q 'UNCONFIRMED{' "$src/main.tex" 2>/dev/null; then
   exit 1
 fi
 
-rm -rf "$dst"; mkdir -p "$dst/figures" "$dst/generated_tables"
+# Layout: PDFs to upload at the top, every LaTeX source in latex/ (it builds on
+# its own), the cover letter and the editorial e-mail in cover-letter/.
+L="$dst/latex"
+rm -rf "$dst"; mkdir -p "$L/figures" "$L/generated_tables" "$dst/cover-letter"
 cp "$src"/main.tex "$src"/supplement.tex "$src"/references.bib \
    "$src"/table_related.tex "$src"/table_scenarios.tex "$src"/table_rcaeval.tex \
    "$src"/table_replication_sensitivity.tex \
    "$src"/table_value_of_protocol.tex \
-   "$src"/IEEEtran.cls "$src"/IEEEtran.bst "$src"/biographies.tex "$dst"/
+   "$src"/IEEEtran.cls "$src"/IEEEtran.bst "$src"/biographies.tex "$L"/
 # main-camera-ready.tex is main.tex plus the biographies, nothing else. It exists
 # so the biographies compile and their cost in pages is a measured number rather
 # than an estimate, and so that the camera-ready is assembled months from now by
 # running a file rather than by remembering a step. The SUBMITTED document stays
 # main.pdf: IEEE collects biosketches with the final files on acceptance.
 sed 's|^\\end{document}|\\input{biographies.tex}\n\\end{document}|' \
-    "$src"/main.tex > "$dst"/main-camera-ready.tex
-cp "$src"/figures/fig1_concept.tex "$src"/figures/fig2_architecture.tex "$dst"/figures/
+    "$src"/main.tex > "$L"/main-camera-ready.tex
+cp "$src"/figures/fig1_concept.tex "$src"/figures/fig2_architecture.tex "$L"/figures/
 for f in table_bands_merged table_prediction table_bands_single \
          table_bands_factored table_spanning table_runs; do
-  cp "$src/generated_tables/$f.tex" "$dst/generated_tables/"
+  cp "$src/generated_tables/$f.tex" "$L/generated_tables/"
 done
-for keep in README.md cover_letter.md cover_letter.docx email_to_editorial_office.md; do
-  [ -f "$src/submission-ready-keep/$keep" ] && cp "$src/submission-ready-keep/$keep" "$dst/"
+[ -f "$src/submission-ready-keep/README.md" ] && cp "$src/submission-ready-keep/README.md" "$dst/"
+for keep in cover_letter.md cover_letter.docx email_to_editorial_office.md; do
+  [ -f "$src/submission-ready-keep/$keep" ] && cp "$src/submission-ready-keep/$keep" "$dst/cover-letter/"
 done
 # Build in a scratch directory on local disk, not in $dst. $dst lives in a
 # user-mounted folder whose timestamp and visibility semantics are not those of a
@@ -47,7 +51,7 @@ done
 # copy in $dst is what gets uploaded, so it must be byte-identical to what was
 # verified -- the PDFs are therefore built here and copied in.
 build=$(mktemp -d)
-cp -R "$dst"/. "$build"/
+cp -R "$L"/. "$build"/
 cd "$build"
 fail=0
 for doc in main supplement main-camera-ready; do
@@ -96,8 +100,8 @@ latexmk -c >/dev/null 2>&1 || true
 rm -f build_main.log build_supplement.log
 # Only the artefacts a reader needs travel back: the PDFs and the .bbl, so the
 # folder still builds standalone for an editor who runs LaTeX on it.
-cp main.pdf supplement.pdf main-camera-ready.pdf \
-   main.bbl supplement.bbl main-camera-ready.bbl "$dstabs"/
+cp main.pdf supplement.pdf main-camera-ready.pdf "$dstabs"/
+cp main.bbl supplement.bbl main-camera-ready.bbl "$dstabs/latex/"
 # The PDFs land on a network/FUSE mount, and an audit run immediately afterwards
 # read them while the copy was still being flushed: pdftotext returned a short or
 # empty first page and two guards failed on a document that was in fact correct.

@@ -198,7 +198,7 @@ for f in analysis/recompute_crc_independent.py \
          analysis/independent_units.py \
          analysis/crc_replay_sensitivity.py \
          analysis/units_and_sensitivity_output.txt \
-         VALUE_OF_PROTOCOL.md; do
+         docs/protocol/VALUE_OF_PROTOCOL.md; do
   [ -f "$f" ] || { echo "REFUSED: $f is missing from the working tree" >&2; exit 1; }
   cp "$f" "$out/"
 done

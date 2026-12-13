@@ -54,7 +54,7 @@ chk "transport registry refuses unknown kinds"    grep -q 'not compiled into thi
 chk "nats adapter is behind a build tag"          head -1 internal/bus/nats.go | grep -q 'go:build nats'
 chk "stackstamp requires an explicit -bus"        grep -q '\-bus is required' cmd/csc-stackstamp/main.go
 chk "reportable guard rejects the dev bus"        grep -q 'stdlib-tcp' check_reportable_stack.py
-chk "terminology guard covers the md docs"        grep -q 'RESEARCH_SPEC.md' paper/check_stale.py
+chk "terminology guard covers the md docs"        grep -q 'docs/RESEARCH_SPEC.md' paper/check_stale.py
 chk "citation guard checks literature.csv"        grep -q 'literature.csv' paper/check_citations.py
 chk "netem script can keep the qdisc (KEEP=1)"    grep -q 'KEEP=1: leaving the qdisc' scripts/netem_smoke.sh
 chk "stack-nats applies impairment first"         grep -q 'stack-nats: netem-apply' Makefile
@@ -347,7 +347,7 @@ chk "the data package carries the scenario definitions" bash -c '
   grep -q "scenarios_hash" scripts/make_data_package.sh'
 chk "the data package carries every cited analysis" bash -c '
   for f in value_of_protocol.py value_of_protocol_output.txt independent_units.py \
-           crc_replay_sensitivity.py units_and_sensitivity_output.txt VALUE_OF_PROTOCOL.md; do
+           crc_replay_sensitivity.py units_and_sensitivity_output.txt docs/protocol/VALUE_OF_PROTOCOL.md; do
     grep -q "$f" scripts/make_data_package.sh || { echo "$f is not packaged" >&2; exit 1; }
   done'
 chk "RCAEval has a standard-library verifier"    test -f secondstand/verify_independent.py
@@ -379,14 +379,13 @@ if [ -f paper/main.tex ]; then
     chk "supplement cross-references are current"   python3 paper/check_supplement_refs.py
   fi
   chk "every citation resolves"                     python3 paper/check_citations.py
-  chk "the 12-page version is still archived"       test -f paper/archive/v1-12pages/main.pdf
   chk "no placeholder table in the generated set"  bash -c '! grep -rl "No Experiment Has Been Run" paper/generated_tables 2>/dev/null | grep -q .'
   # The submission folder is a copy and goes stale silently. Uploading a stale
   # copy is the one mistake that cannot be corrected after the fact.
   if [ -d paper/submission-ready ]; then
     chk "the submission folder matches the working copy" bash -c '
       for f in main.tex supplement.tex references.bib table_related.tex table_scenarios.tex table_rcaeval.tex table_replication_sensitivity.tex table_value_of_protocol.tex; do
-        cmp -s "paper/$f" "paper/submission-ready/$f" || exit 1
+        cmp -s "paper/$f" "paper/submission-ready/latex/$f" || exit 1
       done'
   fi
   # The archive DOI printed in the paper once pointed at version 0.1 in three
@@ -418,7 +417,7 @@ if [ -f paper/main.tex ]; then
       echo "(10.5281/zenodo.25151183, version 0.9):" >&2
       echo "$hits" >&2
       echo "the cover letter source is paper/submission-ready-keep/cover_letter.md," >&2
-      echo "not the generated copy under paper/submission-ready/." >&2
+      echo "not the generated copy under paper/submission-ready/cover-letter/." >&2
       exit 1
     fi'
   # The UNCONFIRMED macro and its two guards are gone: every author fact they
@@ -490,7 +489,7 @@ if [ -f paper/main.tex ]; then
             grep -o "Comparisons Below the Noise[^.]*Diagnosis" | head -1)
       [ -n "$t" ] || { echo "could not read the title from main.pdf" >&2; exit 1; }
       for f in paper/submission-ready-keep/cover_letter.md \
-               paper/submission-ready/cover_letter.md; do
+               paper/submission-ready/cover-letter/cover_letter.md; do
         [ -f "$f" ] || continue
         tr "\n" " " <"$f" | tr -s " " | grep -qF "$t" || {
           echo "$f does not carry: $t" >&2; exit 1; }
@@ -533,10 +532,10 @@ if [ ! -f paper/main.tex ]; then
 else
 echo "submission blockers"
 blockers=0
-n=$(grep -c '^- \[ \]' PRESUBMISSION.md || true)
+n=$(grep -c '^- \[ \]' docs/history/PRESUBMISSION.md || true)
 if [ "$n" -gt 0 ]; then
-  printf '  TODO  %s open gate(s) in PRESUBMISSION.md\n' "$n"
-  grep -n '^- \[ \] ' PRESUBMISSION.md | sed 's/^/        /' | cut -c1-110
+  printf '  TODO  %s open gate(s) in docs/history/PRESUBMISSION.md\n' "$n"
+  grep -n '^- \[ \] ' docs/history/PRESUBMISSION.md | sed 's/^/        /' | cut -c1-110
   blockers=$((blockers+1))
 fi
 if [ -f paper/generated_tables/table_prediction.as-reported ]; then

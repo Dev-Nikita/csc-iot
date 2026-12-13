@@ -605,7 +605,7 @@ cleanup
 # This is not a convenience. The decision reads anchor hashes and nothing else,
 # and at this moment no J_obs for this matrix exists anywhere -- jobs.py has not
 # run and cannot have run. Writing it here therefore makes the ordering that
-# PREFIX_EXCLUSION.md requires a property of the pipeline instead of a property
+# docs/protocol/PREFIX_EXCLUSION.md requires a property of the pipeline instead of a property
 # of whoever remembers to run a script, and it is the strongest form that
 # guarantee can take.
 #

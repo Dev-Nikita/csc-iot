@@ -292,7 +292,7 @@ checks are in `CRC_AUDIT.md` and remain open for someone outside this work.
 
 ## 5b. What executing the alternatives actually changes
 
-Rules frozen in `VALUE_OF_PROTOCOL.md` and committed before the distribution was
+Rules frozen in `docs/protocol/VALUE_OF_PROTOCOL.md` and committed before the distribution was
 computed; produced by `analysis/value_of_protocol.py` from the published archive
 and recorded in `analysis/value_of_protocol_output.txt`. Three evaluations on the
 same anchors, the same actions and the same objective column: **P** picks the
@@ -367,7 +367,7 @@ error probability.
 Over 890 anchors the unresolved share runs 38.1 to 54.8 per cent (pooled 49.0),
 and the winner changes between a single execution and repeated execution at 0 to
 8 of the 402 to 551 anchors a criterion resolves, at most 1.5 per cent. Recorded
-as amendment 1 in `VALUE_OF_PROTOCOL.md`: the pooled figures were computed first,
+as amendment 1 in `docs/protocol/VALUE_OF_PROTOCOL.md`: the pooled figures were computed first,
 are unchanged, and the four columns were added after external review asked.
 
 What this does not establish: the comparison is between a structural prediction

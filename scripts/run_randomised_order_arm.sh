@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The randomised-order arm of RANDOMISED_ORDER.md: one mode-F matrix whose
+# The randomised-order arm of docs/protocol/RANDOMISED_ORDER.md: one mode-F matrix whose
 # within-cell execution order is a constrained random draw, so that action
 # identity and execution position are independent inside a cell.
 #
@@ -95,7 +95,7 @@ step "4/4  the secondary reading: the headline share against $REF"
 python3 -I analysis/paired_comparator.py "data/raw/$STACK/$NAME/jobs.csv" \
   --by-point | tee data/derived/comparator-forder.txt | sed -n '/resolved at the band/,/band only/p'
 echo
-echo "reference $REF, for the +/- 8 pp criterion in RANDOMISED_ORDER.md:"
+echo "reference $REF, for the +/- 8 pp criterion in docs/protocol/RANDOMISED_ORDER.md:"
 python3 -I analysis/paired_comparator.py "data/raw/$STACK/$REF/jobs.csv" \
   | sed -n '/resolved at the band/,/band only/p'
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compare the campaign's ablation modes, under the rules frozen in
-MODE_COMPARISON.md before any objective outcome of one mode was placed beside
+docs/protocol/MODE_COMPARISON.md before any objective outcome of one mode was placed beside
 another.
 
     python3 -I analysis/mode_comparison.py <raw-root> --full <F-matrix> \
@@ -89,7 +89,7 @@ def load_matrix(root, name):
     # An arm whose every branch is unlicensed is not a missing file. It is the
     # ablation's result, and it is categorical: mode R removes the per-branch
     # teardown, so each branch starts from whatever state its predecessor left,
-    # no cell holds a majority prefix state, and PREFIX_EXCLUSION.md excludes
+    # no cell holds a majority prefix state, and docs/protocol/PREFIX_EXCLUSION.md excludes
     # every cell whole. There is nothing to score and that is the finding --
     # without the fresh topology the premise that licenses an action comparison
     # does not hold anywhere, rather than holding a little worse.
@@ -521,12 +521,12 @@ def main():
                   "the winners, it removes")
             print("    the premise the comparison rests on -- everywhere, not "
                   "at the margin.")
-            print("    Read PREFIX_EXCLUSION.md and CAMPAIGN_BDG.md before "
+            print("    Read docs/protocol/PREFIX_EXCLUSION.md and docs/protocol/CAMPAIGN_BDG.md before "
                   "quoting this.")
         print()
 
     print("MODE COMPARISON")
-    print("rules frozen in MODE_COMPARISON.md before any of these numbers existed")
+    print("rules frozen in docs/protocol/MODE_COMPARISON.md before any of these numbers existed")
     print(f"stack      {full['meta'].get('runtime_stack_id')}")
     print(f"reference  {full['name']}  mode={full['mode']}  "
           f"{len(full['rows'])} branches, repeats={full['meta'].get('repeats')}")
@@ -582,7 +582,7 @@ def main():
     print("\n    N5 is reported for the record only. A difference of two "
           "five-repeat means\n    against a band built from single-repeat "
           "differences reports near zero\n    whatever the data do; see "
-          "MODE_COMPARISON.md amendment 1.")
+          "docs/protocol/MODE_COMPARISON.md amendment 1.")
 
     for m in abls:
         if m.get("variant_of"):

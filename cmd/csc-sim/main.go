@@ -2,7 +2,7 @@
 // and a manifest.
 //
 // No machine learning is involved and none may be added before the determinism
-// and replay gates in BACKLOG.md are passed.
+// and replay gates in docs/history/BACKLOG.md are passed.
 package main
 
 import (

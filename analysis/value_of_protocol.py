@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does executing the alternatives change the conclusion?
 
-Implements VALUE_OF_PROTOCOL.md exactly. Standard library only, and it reads the
+Implements docs/protocol/VALUE_OF_PROTOCOL.md exactly. Standard library only, and it reads the
 published data package rather than the analysis host, so the answer is one a
 reader can reproduce from the archive.
 

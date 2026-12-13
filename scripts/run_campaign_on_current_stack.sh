@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The mode study and part D, entirely on whatever stack is live now, because the
 # campaign's recorded stack id 99982ee46a1999be is no longer reproducible and
-# the field that moved cannot be named (CAMPAIGN_BDG.md amendment 11).
+# the field that moved cannot be named (docs/protocol/CAMPAIGN_BDG.md amendment 11).
 #
 #   tmux new-session -d -s campaign2 "bash scripts/run_campaign_on_current_stack.sh"
 #
@@ -125,7 +125,7 @@ run_matrix bdg2-quiescence-s42 3 quiescence || { echo "STOP: Q did not complete"
 step "3/6  mode R as bdg2-reset-s42"
 run_matrix bdg2-reset-s42 3 reset || { echo "STOP: R did not complete"; exit 1; }
 
-# A split cell is a defect that the policy in PREFIX_EXCLUSION.md resolves from
+# A split cell is a defect that the policy in docs/protocol/PREFIX_EXCLUSION.md resolves from
 # anchor hashes alone. It is frozen into each matrix BEFORE jobs.py runs, which
 # is what keeps the decision independent of the objective. mode F's first run
 # stopped here with five cells at group sizes [17, 1] and 1291 good replays that

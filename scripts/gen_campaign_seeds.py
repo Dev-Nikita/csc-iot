@@ -14,7 +14,7 @@ set, so the only thing that differs between the five arms is the seed.
 
 THE DERIVATION, and the ambiguity in it that had to be resolved.
 
-CAMPAIGN_BDG.md freezes
+docs/protocol/CAMPAIGN_BDG.md freezes
 
     seed(matrix, point, k) = int(sha256(f"csc-iot-BDG-{matrix}-{point}-{k}")
                                  .hexdigest()[:8], 16),  k = 1..5
@@ -102,7 +102,7 @@ def main():
         "seed_index": args.k,
         "note": ("part D arm k={}: the twelve campaign design points with the "
                  "per-scenario seed replaced by the derivation frozen in "
-                 "CAMPAIGN_BDG.md, factors unchanged. master_seed stays 42 "
+                 "docs/protocol/CAMPAIGN_BDG.md, factors unchanged. master_seed stays 42 "
                  "because only the per-scenario workload seed is varied; the "
                  "netem draw is held fixed and this is therefore seed variance "
                  "of the workload, not of the substrate.").format(args.k),

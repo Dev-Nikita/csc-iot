@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emit the B+D+G campaign's scenario set: the twelve points, exactly as run.
 
-The twelve design points are fixed in CAMPAIGN_BDG.md, chosen by a rule over
+The twelve design points are fixed in docs/protocol/CAMPAIGN_BDG.md, chosen by a rule over
 design variables before any outcome was looked at. This script does not re-draw
 them. It copies their declared factors -- mechanism, onset, severity, workload
 and the per-scenario seed -- out of the scenario files the original matrices ran
@@ -22,7 +22,7 @@ import json
 import pathlib
 import sys
 
-# (matrix, scenario_id) exactly as CAMPAIGN_BDG.md lists them.
+# (matrix, scenario_id) exactly as docs/protocol/CAMPAIGN_BDG.md lists them.
 POINTS = [
     ("b5-matrix-v2", "s91"), ("b5-matrix-v2", "s38"), ("b5-matrix-v2", "s102"),
     ("b5-matrix-v2", "s30"), ("b5-matrix-v2", "s15"),
@@ -94,7 +94,7 @@ def main():
     doc = {
         "master_seed": 42,
         "purpose": "campaign-bdg",
-        "note": ("the twelve design points of CAMPAIGN_BDG.md, copied from the "
+        "note": ("the twelve design points of docs/protocol/CAMPAIGN_BDG.md, copied from the "
                  "scenario files the original matrices ran with, not redrawn"),
         "mechanisms": sorted({s["fault_type"] for s in out}),
         "workloads": sorted({int(s["workload_level"]) for s in out}),

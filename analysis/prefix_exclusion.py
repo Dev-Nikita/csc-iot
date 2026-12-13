@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decide, from anchor hashes alone, which branches a split cell cannot license.
 
-Implements PREFIX_EXCLUSION.md, which was frozen before any J_obs of the
+Implements docs/protocol/PREFIX_EXCLUSION.md, which was frozen before any J_obs of the
 affected matrix existed.
 
     python3 -I analysis/prefix_exclusion.py <matrix-root> --write

@@ -73,9 +73,9 @@ placeholder tables and 0.1 predates the corrected prediction table.
 |---|---|
 | `RESULTS.md` | Every measured number with its reading, adverse results included |
 | `EXPERIMENT_PROTOCOL.md` | Frozen constants, splits, seed pairing, exclusion policy, and the dated amendment log for every defect found and corrected |
-| `RESEARCH_SPEC.md` | What the contribution is, and the adjacent literatures it is not |
-| `NOVELTY_AUDIT.md` | What competing work already covers, and what survives |
-| `ARCHITECTURE.md` | Go execution plane / Python intelligence plane and the boundary between them |
+| `docs/RESEARCH_SPEC.md` | What the contribution is, and the adjacent literatures it is not |
+| `docs/history/NOVELTY_AUDIT.md` | What competing work already covers, and what survives |
+| `docs/ARCHITECTURE.md` | Go execution plane / Python intelligence plane and the boundary between them |
 
 The amendment log is worth reading before the results. Several reported findings
 exist because an earlier measurement was wrong in a way that was found and
